@@ -1,21 +1,19 @@
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
-import { verificarWebhookAbacate } from "@/lib/abacatepay"
+import { verificarWebhookAbacate, ABACATE_PRODUTOS } from "@/lib/abacatepay"
+import { extrairIdsEvento, detectarPlano } from "@/lib/abacatepay-webhook"
 import { PlanoTipo, AssinaturaStatus } from "@prisma/client"
 
 // Não parsear o body automaticamente — precisamos do raw para verificar HMAC
 export const dynamic = "force-dynamic"
 
+// Payload v2: { id, event, apiVersion, data: { subscription, checkout, payment, customer } }.
+// O conteúdo de `data` é lido de forma defensiva por extrairIdsEvento.
 type EventoWebhook = {
   id: string
   event: string
-  data: {
-    id?: string
-    externalId?: string
-    customerId?: string
-    status?: string
-    nextBillingDate?: string
-  }
+  apiVersion?: number
+  data?: unknown
 }
 
 export async function POST(req: NextRequest) {
@@ -42,12 +40,15 @@ export async function POST(req: NextRequest) {
 }
 
 async function processarEvento(evento: EventoWebhook) {
-  const { event, data } = evento
-  if (!data?.id) return
+  const { event } = evento
+  const ids = extrairIdsEvento(evento.data)
+  const candidatos = [ids.checkoutId, ids.subscriptionId].filter((id): id is string => id !== null)
+  if (candidatos.length === 0) return
 
-  // Localiza a subscription pelo ID da assinatura AbacatePay
+  // abacateSubscriptionId guarda o id do CHECKOUT (bill_...) criado em iniciarAssinatura.
+  // Em renewed, data.checkout é o checkout original, então o mesmo id serve.
   const sub = await db.subscription.findFirst({
-    where: { abacateSubscriptionId: data.id },
+    where: { abacateSubscriptionId: { in: candidatos } },
   })
 
   switch (event) {
@@ -55,8 +56,9 @@ async function processarEvento(evento: EventoWebhook) {
       // Assinatura ativada pela primeira vez
       if (!sub) return
 
-      // Detecta o plano pelo externalId (formato: userId_PRO_MENSAL_timestamp)
-      const plano = detectarPlano(sub.abacateSubscriptionId)
+      // Detecta o plano pelo produto do checkout; se não reconhecer, pelo externalId
+      // (formato: `${userId}_${planoId}_${timestamp}`)
+      const plano = detectarPlano(ids, ABACATE_PRODUTOS)
       const periodoFim = calcularPeriodoFim(plano)
 
       await db.subscription.update({
@@ -106,13 +108,6 @@ async function processarEvento(evento: EventoWebhook) {
     default:
       break
   }
-}
-
-function detectarPlano(subscriptionId: string | null): PlanoTipo {
-  if (!subscriptionId) return PlanoTipo.FREE
-  // O externalId foi criado como `userId_PRO_MENSAL_timestamp` ou `userId_PRO_ANUAL_timestamp`
-  if (subscriptionId.includes("PRO_ANUAL")) return PlanoTipo.PRO_ANUAL
-  return PlanoTipo.PRO_MENSAL
 }
 
 function calcularPeriodoFim(plano: PlanoTipo): Date {
