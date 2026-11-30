@@ -27,12 +27,22 @@ export default defineConfig({
   },
 
   projects: [
+    // Faz login uma vez e salva a sessao (ver e2e/auth.setup.ts).
+    { name: "setup", testMatch: /auth\.setup\.ts/ },
     {
       // Chromium com viewport de celular. O plano de teste ja previa rodar
       // num navegador so; o iPhone 13 do Playwright usa WebKit, que exigiria
       // baixar outro navegador sem ganho pro que esta sendo testado.
       name: "mobile",
+      use: { ...devices["Pixel 7"], storageState: "e2e/.auth/usuario.json" },
+      dependencies: ["setup"],
+      testIgnore: /auth\.spec\.ts/,
+    },
+    {
+      // Os testes de login/logout precisam comecar SEM sessao.
+      name: "mobile-login",
       use: { ...devices["Pixel 7"] },
+      testMatch: /auth\.spec\.ts/,
     },
   ],
 })

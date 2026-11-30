@@ -2,7 +2,7 @@
 
 import { signIn, signOut } from "@/lib/auth"
 import { db } from "@/lib/db"
-import { registerSchema, loginSchema } from "@/lib/validations"
+import { registerSchema, loginSchema, passwordSchema } from "@/lib/validations"
 import bcrypt from "bcryptjs"
 import { AuthError } from "next-auth"
 import { randomBytes } from "crypto"
@@ -30,7 +30,10 @@ export async function register(data: {
 
   const { name, email, password } = validated.data
 
-  const existing = await db.user.findUnique({ where: { email } })
+  const existing = await db.user.findFirst({
+    where: { email: { equals: email, mode: "insensitive" } },
+    select: { id: true },
+  })
   if (existing) {
     return { error: "Este email já está em uso" }
   }
@@ -129,8 +132,8 @@ export async function requestPasswordReset(
     return { success: true }
   }
 
-  const user = await db.user.findUnique({
-    where: { email: normalized },
+  const user = await db.user.findFirst({
+    where: { email: { equals: normalized, mode: "insensitive" } },
     select: { name: true },
   })
 
@@ -163,8 +166,9 @@ export async function resetPassword(
   password: string,
 ): Promise<{ success: boolean; error?: string }> {
   if (!token) return { success: false, error: "Link inválido" }
-  if (!password || password.length < 6) {
-    return { success: false, error: "A senha deve ter ao menos 6 caracteres" }
+  const senhaValida = passwordSchema.safeParse(password ?? "")
+  if (!senhaValida.success) {
+    return { success: false, error: senhaValida.error.issues[0].message }
   }
 
   const record = await db.passwordResetToken.findUnique({ where: { token } })
@@ -172,9 +176,17 @@ export async function resetPassword(
     return { success: false, error: "Link expirado ou inválido. Peça um novo." }
   }
 
+  // Contas antigas podem ter o e-mail gravado com maiúsculas; o token guarda
+  // em minúsculas. Busca sem diferenciar e atualiza pelo id.
+  const user = await db.user.findFirst({
+    where: { email: { equals: record.email, mode: "insensitive" } },
+    select: { id: true },
+  })
+  if (!user) return { success: false, error: "Link expirado ou inválido. Peça um novo." }
+
   const hashed = await bcrypt.hash(password, 10)
   await db.user.update({
-    where: { email: record.email },
+    where: { id: user.id },
     data: { password: hashed },
   })
   await db.passwordResetToken.deleteMany({ where: { email: record.email } })

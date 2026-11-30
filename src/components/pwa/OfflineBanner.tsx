@@ -11,6 +11,9 @@ export function OfflineBanner() {
     <div
       role="status"
       aria-live="polite"
+      // Escondido só com translate, o aviso continuava lido por leitores de
+      // tela ("Você está offline") mesmo com internet.
+      aria-hidden={!isOffline}
       className={cn(
         "fixed top-0 inset-x-0 z-[100] flex items-center justify-center gap-2",
         "bg-amber-500 text-amber-950 text-xs font-medium py-1.5 px-4",

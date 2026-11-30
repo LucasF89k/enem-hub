@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v2"
+const CACHE_VERSION = "v3" // v3: apaga o cache antigo, que guardava respostas RSC
 const STATIC_CACHE = `enem-hub-static-${CACHE_VERSION}`
 const DYNAMIC_CACHE = `enem-hub-dynamic-${CACHE_VERSION}`
 
@@ -107,6 +107,11 @@ self.addEventListener("fetch", (event) => {
 
   // Skip non-GET
   if (event.request.method !== "GET") return
+
+  // Dados da navegação interna do Next (RSC: ?_rsc= / header RSC). Precisam
+  // vir sempre do servidor: com cache, o aluno via a página antiga depois de
+  // criar ou apagar algo (ex.: redação nova sumida da lista).
+  if (url.searchParams.has("_rsc") || event.request.headers.get("RSC") === "1") return
 
   if (isImmutableAsset(url)) {
     event.respondWith(cacheFirst(event.request))

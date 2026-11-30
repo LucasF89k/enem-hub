@@ -28,7 +28,7 @@ const { AuthError } = vi.hoisted(() => {
 })
 
 const dbMock = vi.hoisted(() => ({
-  user: { findUnique: vi.fn(), create: vi.fn(), update: vi.fn() },
+  user: { findFirst: vi.fn(), create: vi.fn(), update: vi.fn() },
   passwordResetToken: { findUnique: vi.fn(), create: vi.fn(), deleteMany: vi.fn() },
 }))
 const signInMock = vi.hoisted(() => vi.fn())
@@ -72,7 +72,7 @@ beforeEach(() => {
 
 describe("register (CTA-01 a CTA-03)", () => {
   it("CTA-01: cria o usuario com senha protegida e o perfil junto", async () => {
-    dbMock.user.findUnique.mockResolvedValue(null)
+    dbMock.user.findFirst.mockResolvedValue(null)
     dbMock.user.create.mockResolvedValue({ id: "u1" })
 
     await register(VALIDO).catch(() => {}) // o signIn no fim redireciona
@@ -86,7 +86,7 @@ describe("register (CTA-01 a CTA-03)", () => {
   })
 
   it("CTA-02: recusa e-mail que ja existe e nao cria nada", async () => {
-    dbMock.user.findUnique.mockResolvedValue({ id: "existente" })
+    dbMock.user.findFirst.mockResolvedValue({ id: "existente" })
 
     const r = await register(VALIDO)
 
@@ -98,7 +98,7 @@ describe("register (CTA-01 a CTA-03)", () => {
     const r = await register({ ...VALIDO, password: "fraca", confirmPassword: "fraca" })
 
     expect(r?.error).toBeTruthy()
-    expect(dbMock.user.findUnique).not.toHaveBeenCalled()
+    expect(dbMock.user.findFirst).not.toHaveBeenCalled()
     expect(dbMock.user.create).not.toHaveBeenCalled()
   })
 
@@ -160,7 +160,7 @@ describe("login (CTA-04 a CTA-06)", () => {
 
 describe("requestPasswordReset (CTA-07 a CTA-09)", () => {
   it("CTA-07: e-mail existente gera token de 1h e dispara o envio", async () => {
-    dbMock.user.findUnique.mockResolvedValue({ name: "Ana" })
+    dbMock.user.findFirst.mockResolvedValue({ name: "Ana" })
     dbMock.passwordResetToken.deleteMany.mockResolvedValue({ count: 0 })
     dbMock.passwordResetToken.create.mockResolvedValue({})
     sendEmailMock.mockResolvedValue(undefined)
@@ -183,7 +183,7 @@ describe("requestPasswordReset (CTA-07 a CTA-09)", () => {
   })
 
   it("CTA-08: e-mail inexistente responde sucesso mas nao gera token nem envia", async () => {
-    dbMock.user.findUnique.mockResolvedValue(null)
+    dbMock.user.findFirst.mockResolvedValue(null)
 
     const r = await requestPasswordReset("naoexiste@teste.com")
 
@@ -197,15 +197,15 @@ describe("requestPasswordReset (CTA-07 a CTA-09)", () => {
     const r = await requestPasswordReset("texto-qualquer")
 
     expect(r).toEqual({ success: false, error: "E-mail inválido" })
-    expect(dbMock.user.findUnique).not.toHaveBeenCalled()
+    expect(dbMock.user.findFirst).not.toHaveBeenCalled()
   })
 
   it("normaliza o e-mail para minusculas e sem espaco", async () => {
-    dbMock.user.findUnique.mockResolvedValue(null)
+    dbMock.user.findFirst.mockResolvedValue(null)
 
     await requestPasswordReset("  USER@TESTE.COM  ")
 
-    expect(dbMock.user.findUnique.mock.calls[0][0].where.email).toBe("user@teste.com")
+    expect(dbMock.user.findFirst.mock.calls[0][0].where.email.equals).toBe("user@teste.com")
   })
 })
 
@@ -216,12 +216,14 @@ describe("resetPassword (CTA-10 a CTA-12)", () => {
       token: "token-valido",
       expires: new Date(Date.now() + 30 * 60 * 1000),
     })
+    dbMock.user.findFirst.mockResolvedValue({ id: "u1" })
     dbMock.user.update.mockResolvedValue({})
     dbMock.passwordResetToken.deleteMany.mockResolvedValue({ count: 1 })
 
     const r = await resetPassword("token-valido", "novaSenha1")
 
     expect(r).toEqual({ success: true })
+    expect(dbMock.user.update.mock.calls[0][0].where).toEqual({ id: "u1" })
     const nova = dbMock.user.update.mock.calls[0][0].data.password
     expect(nova).not.toBe("novaSenha1")
     expect(nova.startsWith("$2")).toBe(true)
@@ -253,12 +255,12 @@ describe("resetPassword (CTA-10 a CTA-12)", () => {
     expect(dbMock.user.update).not.toHaveBeenCalled()
   })
 
-  it("CTA-12: senha com menos de 6 caracteres e recusada", async () => {
+  it("CTA-12: senha fora da regra do cadastro (8+, maiuscula, numero) e recusada", async () => {
     const r = await resetPassword("qualquer", "123")
 
     expect(r).toEqual({
       success: false,
-      error: "A senha deve ter ao menos 6 caracteres",
+      error: "Senha deve ter pelo menos 8 caracteres",
     })
     expect(dbMock.passwordResetToken.findUnique).not.toHaveBeenCalled()
   })

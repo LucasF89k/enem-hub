@@ -1,20 +1,34 @@
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
-import { verificarWebhookAbacate } from "@/lib/abacatepay"
+import { verificarWebhookAbacate, ABACATE_PRODUTOS } from "@/lib/abacatepay"
 import { PlanoTipo, AssinaturaStatus } from "@prisma/client"
 
 // Não parsear o body automaticamente — precisamos do raw para verificar HMAC
 export const dynamic = "force-dynamic"
 
+/**
+ * Formato dos eventos de assinatura da API v2 da AbacatePay.
+ * Fonte: https://docs.abacatepay.com/pages/webhooks/events/subscriptions
+ *
+ * Atenção: o ID da assinatura fica em data.subscription.id (subs_...), e o
+ * checkout em data.checkout.id (bill_...). O app guarda o bill_ ao criar o
+ * checkout (iniciarAssinatura) e troca pelo subs_ no primeiro evento.
+ */
 type EventoWebhook = {
   id: string
   event: string
-  data: {
-    id?: string
-    externalId?: string
-    customerId?: string
-    status?: string
-    nextBillingDate?: string
+  data?: {
+    subscription?: {
+      id?: string
+      status?: string
+      frequency?: string
+      cancelPolicy?: "NOW" | "NEXT_CYCLE" | null
+    }
+    checkout?: {
+      id?: string
+      items?: { id?: string; quantity?: number }[]
+    }
+    customer?: { id?: string }
   }
 }
 
@@ -27,9 +41,8 @@ export async function POST(req: NextRequest) {
 
   const evento = payload as EventoWebhook
 
-  // Proteção contra eventos duplicados via idempotência no ID do evento.
-  // AbacatePay pode reenviar o mesmo evento; o upsert abaixo é idempotente.
-
+  // Os updates abaixo são idempotentes: a AbacatePay pode reenviar o mesmo
+  // evento (mesmo evento.id) sem efeito colateral.
   try {
     await processarEvento(evento)
   } catch (err) {
@@ -41,55 +54,62 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({ ok: true })
 }
 
+async function localizarSubscription(data: NonNullable<EventoWebhook["data"]>) {
+  const ids = [data.subscription?.id, data.checkout?.id].filter(
+    (v): v is string => !!v,
+  )
+  if (ids.length) {
+    const sub = await db.subscription.findFirst({
+      where: { abacateSubscriptionId: { in: ids } },
+    })
+    if (sub) return sub
+  }
+  if (data.customer?.id) {
+    return db.subscription.findFirst({
+      where: { abacateCustomerId: data.customer.id },
+    })
+  }
+  return null
+}
+
 async function processarEvento(evento: EventoWebhook) {
   const { event, data } = evento
-  if (!data?.id) return
+  if (!data?.subscription?.id && !data?.checkout?.id) return
 
-  // Localiza a subscription pelo ID da assinatura AbacatePay
-  const sub = await db.subscription.findFirst({
-    where: { abacateSubscriptionId: data.id },
-  })
+  const sub = await localizarSubscription(data)
+  if (!sub) return
+
+  // Guarda o ID real da assinatura (subs_...), usado depois para cancelar.
+  const subscriptionId = data.subscription?.id ?? sub.abacateSubscriptionId
 
   switch (event) {
-    case "subscription.completed": {
-      // Assinatura ativada pela primeira vez
-      if (!sub) return
-
-      // Detecta o plano pelo externalId (formato: userId_PRO_MENSAL_timestamp)
-      const plano = detectarPlano(sub.abacateSubscriptionId)
-      const periodoFim = calcularPeriodoFim(plano)
+    case "subscription.completed":
+    case "subscription.renewed": {
+      const plano = detectarPlano(data)
 
       await db.subscription.update({
         where: { id: sub.id },
         data: {
           plano,
           status: AssinaturaStatus.ATIVA,
-          periodoFim,
+          periodoFim: calcularPeriodoFim(plano),
           ultimaCobrancaEm: new Date(),
-        },
-      })
-      break
-    }
-
-    case "subscription.renewed": {
-      // Cobrança recorrente paga — renova mais um período
-      if (!sub) return
-
-      const periodoFim = calcularPeriodoFim(sub.plano)
-
-      await db.subscription.update({
-        where: { id: sub.id },
-        data: {
-          status: AssinaturaStatus.ATIVA,
-          periodoFim,
-          ultimaCobrancaEm: new Date(),
+          abacateSubscriptionId: subscriptionId,
         },
       })
       break
     }
 
     case "subscription.cancelled": {
-      if (!sub) return
+      // NEXT_CYCLE: o cliente já pagou o ciclo atual e mantém o acesso até
+      // periodoFim (a própria checagem de periodoFim encerra o Pro depois).
+      if (data.subscription?.cancelPolicy === "NEXT_CYCLE") {
+        await db.subscription.update({
+          where: { id: sub.id },
+          data: { canceladoEm: new Date(), abacateSubscriptionId: subscriptionId },
+        })
+        break
+      }
 
       await db.subscription.update({
         where: { id: sub.id },
@@ -97,21 +117,30 @@ async function processarEvento(evento: EventoWebhook) {
           plano: PlanoTipo.FREE,
           status: AssinaturaStatus.CANCELADA,
           canceladoEm: new Date(),
+          abacateSubscriptionId: subscriptionId,
         },
       })
       break
     }
 
-    // Outros eventos (checkout.completed, etc.) ignorados por enquanto
+    // Outros eventos (checkout.completed, payment_failed etc.) ignorados:
+    // a doc pede para liberar o acesso em um evento só.
     default:
       break
   }
 }
 
-function detectarPlano(subscriptionId: string | null): PlanoTipo {
-  if (!subscriptionId) return PlanoTipo.FREE
-  // O externalId foi criado como `userId_PRO_MENSAL_timestamp` ou `userId_PRO_ANUAL_timestamp`
-  if (subscriptionId.includes("PRO_ANUAL")) return PlanoTipo.PRO_ANUAL
+function detectarPlano(data: NonNullable<EventoWebhook["data"]>): PlanoTipo {
+  const produtoId = data.checkout?.items?.[0]?.id
+  if (produtoId && ABACATE_PRODUTOS.PRO_ANUAL && produtoId === ABACATE_PRODUTOS.PRO_ANUAL) {
+    return PlanoTipo.PRO_ANUAL
+  }
+  if (produtoId && ABACATE_PRODUTOS.PRO_MENSAL && produtoId === ABACATE_PRODUTOS.PRO_MENSAL) {
+    return PlanoTipo.PRO_MENSAL
+  }
+  // Sem produto reconhecido: usa o ciclo informado pela AbacatePay.
+  const ciclo = data.subscription?.frequency?.toUpperCase()
+  if (ciclo === "ANNUALLY" || ciclo === "YEARLY") return PlanoTipo.PRO_ANUAL
   return PlanoTipo.PRO_MENSAL
 }
 

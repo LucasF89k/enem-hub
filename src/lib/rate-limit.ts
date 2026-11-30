@@ -138,7 +138,17 @@ export async function rateLimit(
  */
 export async function ipDaRequisicao(): Promise<string> {
   const h = await headers()
+  // x-real-ip é gravado pelo proxy (Vercel ou nginx com
+  // `proxy_set_header X-Real-IP $remote_addr`) e sobrescreve o que o cliente
+  // mandar. O PRIMEIRO item do x-forwarded-for vem do cliente e pode ser
+  // forjado para escapar do limite; o ÚLTIMO foi anexado pelo proxy mais
+  // próximo, então é o que usamos como reserva.
+  const realIp = h.get("x-real-ip")?.trim()
+  if (realIp) return realIp
   const fwd = h.get("x-forwarded-for")
-  if (fwd) return fwd.split(",")[0].trim()
-  return h.get("x-real-ip") ?? "desconhecido"
+  if (fwd) {
+    const partes = fwd.split(",").map((p) => p.trim()).filter(Boolean)
+    if (partes.length) return partes[partes.length - 1]
+  }
+  return "desconhecido"
 }

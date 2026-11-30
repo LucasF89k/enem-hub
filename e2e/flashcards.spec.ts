@@ -30,6 +30,13 @@ test.beforeEach(async ({ page }) => {
 })
 
 async function entrar(page: Page) {
+  // A sessão vem do auth.setup.ts (storageState). Só entra pela tela de
+  // login se ela não existir, pra não estourar o limite de tentativas.
+  await page.goto("/dashboard")
+  if (!page.url().includes("/login")) {
+    await page.waitForSelector("text=Estudar", { timeout: 60_000 })
+    return
+  }
   await page.goto("/login")
   await page.fill('input[type="email"]', USUARIO.email)
   await page.fill('input[type="password"]', USUARIO.senha)
@@ -41,9 +48,12 @@ test("CTE-12: a tela de flashcards mostra a ação de revisar", async ({ page })
   await entrar(page)
   await page.goto("/flashcards")
 
-  // O botão principal de revisão está sempre na página.
+  // "Revisar tudo agora" só aparece quando há cards pendentes; sem
+  // pendências a tela diz que está tudo em dia. Os dois estados valem.
   await expect(
-    page.getByRole("link", { name: /revisar tudo agora/i }),
+    page
+      .getByRole("link", { name: /revisar tudo agora/i })
+      .or(page.getByText(/nenhuma revisão pendente/i)),
   ).toBeVisible()
 })
 
@@ -65,7 +75,14 @@ test("CTE-13: iniciar a revisão abre a tela de card ou volta se não há o que 
     .isVisible()
     .catch(() => false)
 
-  if (naRevisao) {
+  // Sem filtro, a revisão pode abrir a tela de escolha do que revisar.
+  const naEscolha = await page
+    .getByText(/o que você quer revisar/i)
+    .first()
+    .isVisible()
+    .catch(() => false)
+
+  if (naRevisao || naEscolha) {
     expect(page.url()).toContain("/flashcards/review")
   } else {
     await expect(page).toHaveURL(/\/flashcards$/)

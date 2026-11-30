@@ -27,6 +27,13 @@ test.beforeEach(async ({ page }) => {
 })
 
 async function entrar(page: Page) {
+  // A sessão vem do auth.setup.ts (storageState). Só entra pela tela de
+  // login se ela não existir, pra não estourar o limite de tentativas.
+  await page.goto("/dashboard")
+  if (!page.url().includes("/login")) {
+    await page.waitForSelector("text=Estudar", { timeout: 60_000 })
+    return
+  }
   await page.goto("/login")
   await page.fill('input[type="email"]', USUARIO.email)
   await page.fill('input[type="password"]', USUARIO.senha)
@@ -45,7 +52,9 @@ async function criarRedacao(page: Page): Promise<string> {
     "Educação financeira nas escolas brasileiras"
   )
   await page.getByRole("button", { name: /criar|escrever|come[çc]ar/i }).first().click()
-  await page.waitForURL(/\/redacao\/[^/]+$/, { timeout: 30_000 })
+  // /redacao/new tambem casa com /redacao/<algo>: sem excluir "new", o teste
+  // seguia antes de a redacao ser criada.
+  await page.waitForURL(/\/redacao\/(?!new$)[^/]+$/, { timeout: 30_000 })
 
   return titulo
 }

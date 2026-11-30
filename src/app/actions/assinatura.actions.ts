@@ -83,11 +83,10 @@ export async function iniciarAssinatura(planoId: PlanoId): Promise<{
     })
 
     const json = await res.json() as { data?: { id: string; url?: string }; error?: string }
-    console.log("[assinatura] AbacatePay response:", JSON.stringify(json))
 
     if (!res.ok || !json.data) {
       console.error("[assinatura] AbacatePay error:", json.error)
-      return { ok: false, erro: json.error ?? `Erro HTTP ${res.status}` }
+      return { ok: false, erro: "Não foi possível iniciar a assinatura. Tente novamente." }
     }
 
     // Salva o ID da assinatura criada (status virá pelo webhook)
@@ -102,7 +101,7 @@ export async function iniciarAssinatura(planoId: PlanoId): Promise<{
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err)
     console.error("[assinatura] iniciarAssinatura:", msg, err)
-    return { ok: false, erro: `Erro ao iniciar assinatura: ${msg}` }
+    return { ok: false, erro: "Não foi possível iniciar a assinatura. Tente novamente." }
   }
 }
 
