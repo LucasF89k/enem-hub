@@ -83,7 +83,6 @@ export async function iniciarAssinatura(planoId: PlanoId): Promise<{
     })
 
     const json = await res.json() as { data?: { id: string; url?: string }; error?: string }
-    console.log("[assinatura] AbacatePay response:", JSON.stringify(json))
 
     if (!res.ok || !json.data) {
       console.error("[assinatura] AbacatePay error:", json.error)
