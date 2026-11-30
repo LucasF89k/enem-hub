@@ -9,6 +9,7 @@ import { TopicTabs } from "./topic-tabs"
 import { FavoriteType } from "@prisma/client"
 import { getTopicVideos } from "@/app/actions/video.actions"
 import { resolveWikiLinks } from "@/lib/wiki-links"
+import { contarRevisoesPendentes } from "@/lib/flashcards-pendentes"
 
 export async function generateMetadata({
   params,
@@ -84,14 +85,7 @@ export default async function TopicPage({
   const videos = await getTopicVideos(topic.id)
 
   // Pending flashcard reviews for this topic
-  const now = new Date()
-  const pendingReviews = await db.flashcardReview.count({
-    where: {
-      userId,
-      nextReview: { lte: now },
-      flashcard: { topicId: topic.id },
-    },
-  })
+  const pendingReviews = await contarRevisoesPendentes(userId, { topicId: topic.id })
 
   // Is this topic favorited?
   const favorite = await db.favorite.findUnique({

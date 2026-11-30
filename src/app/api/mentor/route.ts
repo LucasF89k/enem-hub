@@ -8,6 +8,7 @@ import { findCurso, estimateCutoff, cursoMedia } from '@/constants/cursos'
 import { findUniversidade } from '@/constants/universidades'
 import { rateLimit } from '@/lib/rate-limit'
 import { PlanoTipo } from '@prisma/client'
+import { effectiveStreak } from '@/lib/xp'
 
 const LIMITE_MENTOR_FREE = 5 // perguntas por dia no plano grátis
 
@@ -99,6 +100,7 @@ export async function POST(req: NextRequest) {
           targetInstitution: true,
           trail: true,
           streak: true,
+          lastStudyDate: true,
           totalXP: true,
           examDate: true,
           dailyStudyGoal: true,
@@ -197,7 +199,7 @@ ${profile ? `PERFIL DO ALUNO:
 - Universidade-alvo: ${metaFaculdade}
 - Meta de nota: ${profile.targetScore} pontos
 - ${profile.trail ? trailMessages[profile.trail] ?? profile.trail : ''}
-- Streak: ${profile.streak} dias | XP: ${profile.totalXP}
+- Streak: ${effectiveStreak(profile.streak, profile.lastStudyDate)} dias | XP: ${profile.totalXP}
 ${profile.examDate ? `- ENEM: ${new Date(profile.examDate).toLocaleDateString('pt-BR')}` : ''}` : ''}
 
 ${currentTopic ? `TÓPICO ATUAL: ${currentTopic.name} (${currentTopic.discipline.name}, ${currentTopic.discipline.area.name})` : ''}

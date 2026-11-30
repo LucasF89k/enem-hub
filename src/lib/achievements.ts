@@ -1,5 +1,5 @@
 import { db } from "@/lib/db"
-import { awardXP } from "@/lib/xp"
+import { awardXP, effectiveStreak } from "@/lib/xp"
 import { AchievementCategory } from "@prisma/client"
 
 export interface AchievementDef {
@@ -312,7 +312,7 @@ export async function getUserStats(userId: string): Promise<UserStats> {
     await Promise.all([
       db.userProfile.findUnique({
         where: { userId },
-        select: { streak: true, totalXP: true, currentLevel: true },
+        select: { streak: true, totalXP: true, currentLevel: true, lastStudyDate: true },
       }),
       db.studySession.aggregate({
         where: { userId },
@@ -333,7 +333,7 @@ export async function getUserStats(userId: string): Promise<UserStats> {
   const correct = userQuestions.filter((q) => q.isCorrect).length
 
   return {
-    streak: profile?.streak ?? 0,
+    streak: effectiveStreak(profile?.streak ?? 0, profile?.lastStudyDate ?? null),
     totalStudyMinutes: studySessions._sum.duration ?? 0,
     totalQuestions: userQuestions.length,
     correctQuestions: correct,

@@ -1,6 +1,7 @@
 import { db } from "@/lib/db"
 import { addDays, startOfDay } from "date-fns"
 import { detectTrail, getTrailConfig, type TrailType } from "@/lib/trail"
+import { contarRevisoesPendentes } from "@/lib/flashcards-pendentes"
 
 export interface GeneratePlanParams {
   userId: string
@@ -95,12 +96,7 @@ export async function generateStudyPlan(params: GeneratePlanParams): Promise<str
     topicAccuracy[tid] = s.total > 0 ? s.correct / s.total : 0.5
   }
 
-  const pendingFlashcards = await db.flashcardReview.findMany({
-    where: { userId, nextReview: { lte: new Date() } },
-    select: { flashcard: { select: { topicId: true } } },
-    distinct: ["flashcardId"],
-    take: 100,
-  })
+  const pendingFlashcards = await contarRevisoesPendentes(userId)
 
   const scoredTopics = topics
     .map((t) => {
@@ -187,12 +183,12 @@ export async function generateStudyPlan(params: GeneratePlanParams): Promise<str
     }
 
     // 1. Flashcard review block
-    if (alloc.flashcards >= 10 && pendingFlashcards.length > 0) {
+    if (alloc.flashcards >= 10 && pendingFlashcards > 0) {
       itemsToCreate.push({
         planId: plan.id,
         topicId: null,
         title: "Revisão de flashcards",
-        description: `${pendingFlashcards.length} cartões pendentes`,
+        description: `${pendingFlashcards} cartões pendentes`,
         type: "FLASHCARDS",
         scheduledAt: new Date(day.getTime() + slot * 60 * 1000),
         duration: alloc.flashcards,

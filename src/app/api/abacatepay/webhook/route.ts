@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { verificarWebhookAbacate, ABACATE_PRODUTOS } from "@/lib/abacatepay"
+import { extrairIdsEvento, detectarPlano as planoPorProduto } from "@/lib/abacatepay-webhook"
 import { PlanoTipo, AssinaturaStatus } from "@prisma/client"
 
 // Não parsear o body automaticamente — precisamos do raw para verificar HMAC
@@ -55,9 +56,8 @@ export async function POST(req: NextRequest) {
 }
 
 async function localizarSubscription(data: NonNullable<EventoWebhook["data"]>) {
-  const ids = [data.subscription?.id, data.checkout?.id].filter(
-    (v): v is string => !!v,
-  )
+  const { subscriptionId, checkoutId } = extrairIdsEvento(data)
+  const ids = [subscriptionId, checkoutId].filter((v): v is string => !!v)
   if (ids.length) {
     const sub = await db.subscription.findFirst({
       where: { abacateSubscriptionId: { in: ids } },
@@ -130,18 +130,19 @@ async function processarEvento(evento: EventoWebhook) {
   }
 }
 
+/**
+ * Plano pelo produto do checkout (ou pelo externalId), com as funções puras
+ * testadas em src/lib/abacatepay-webhook.ts. Se o produto não for reconhecido,
+ * o ciclo informado pela AbacatePay (ANNUALLY) tem prioridade sobre o externalId.
+ */
 function detectarPlano(data: NonNullable<EventoWebhook["data"]>): PlanoTipo {
-  const produtoId = data.checkout?.items?.[0]?.id
-  if (produtoId && ABACATE_PRODUTOS.PRO_ANUAL && produtoId === ABACATE_PRODUTOS.PRO_ANUAL) {
-    return PlanoTipo.PRO_ANUAL
-  }
-  if (produtoId && ABACATE_PRODUTOS.PRO_MENSAL && produtoId === ABACATE_PRODUTOS.PRO_MENSAL) {
-    return PlanoTipo.PRO_MENSAL
-  }
-  // Sem produto reconhecido: usa o ciclo informado pela AbacatePay.
+  const ids = extrairIdsEvento(data)
+  const produtoConhecido =
+    !!ids.produtoId &&
+    (ids.produtoId === ABACATE_PRODUTOS.PRO_ANUAL || ids.produtoId === ABACATE_PRODUTOS.PRO_MENSAL)
   const ciclo = data.subscription?.frequency?.toUpperCase()
-  if (ciclo === "ANNUALLY" || ciclo === "YEARLY") return PlanoTipo.PRO_ANUAL
-  return PlanoTipo.PRO_MENSAL
+  if (!produtoConhecido && (ciclo === "ANNUALLY" || ciclo === "YEARLY")) return PlanoTipo.PRO_ANUAL
+  return planoPorProduto(ids, ABACATE_PRODUTOS)
 }
 
 function calcularPeriodoFim(plano: PlanoTipo): Date {
