@@ -162,7 +162,7 @@ function ApplyImportedPlanCard({ plan }: { plan: ImportedPlan }) {
     const res = await applyImportedPlan(plan as ImportedPlanInput)
     if (res.success) {
       setState("done")
-      toast.success("Plano da folha aplicado no seu Planner!")
+      toast.success("Plano da folha aplicado no seu Plano!")
     } else {
       setState("idle")
       toast.error(res.error ?? "Não foi possível aplicar o plano")
@@ -182,7 +182,7 @@ function ApplyImportedPlanCard({ plan }: { plan: ImportedPlan }) {
       {state === "done" ? (
         <Button asChild className="w-full gap-1.5">
           <Link href="/planner">
-            Ver no Planner
+            Ver no Plano
             <ArrowRight className="h-4 w-4" />
           </Link>
         </Button>
@@ -244,7 +244,7 @@ function ApplyPlanCard({ plan }: { plan: VionPlan }) {
     const res = await applyMentorPlan(plan)
     if (res.success) {
       setState("done")
-      toast.success("Rotina aplicada no seu Planner!")
+      toast.success("Rotina aplicada no seu Plano!")
     } else {
       setState("idle")
       toast.error(res.error ?? "Não foi possível aplicar o plano")
@@ -282,7 +282,7 @@ function ApplyPlanCard({ plan }: { plan: VionPlan }) {
       {state === "done" ? (
         <Button asChild className="mt-4 w-full gap-1.5">
           <Link href="/planner">
-            Ver no Planner
+            Ver no Plano
             <ArrowRight className="h-4 w-4" />
           </Link>
         </Button>

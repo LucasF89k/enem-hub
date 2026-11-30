@@ -78,8 +78,8 @@ export default async function RedacaoPage() {
               <CardContent className="p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs text-muted-foreground mb-0.5">{e.theme}</p>
-                    <p className="font-medium text-sm truncate">{e.title}</p>
+                    <p className="font-semibold text-sm text-foreground line-clamp-2">{e.theme}</p>
+                    <p className="text-xs text-muted-foreground truncate mt-0.5">{e.title}</p>
                     <div className="flex items-center gap-3 mt-1.5 text-xs text-muted-foreground">
                       <span>{format(e.updatedAt, "dd MMM yyyy", { locale: ptBR })}</span>
                       {e.wordCount && <span>{e.wordCount} palavras</span>}

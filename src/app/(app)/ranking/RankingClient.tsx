@@ -156,7 +156,7 @@ function LeagueStrip({ tier }: { tier: LeagueTier }) {
             <span
               className={cn(
                 "text-[9px] font-medium leading-tight",
-                isCurrent ? "text-foreground" : "text-muted-foreground/60",
+                isCurrent ? "text-foreground" : "text-muted-foreground",
               )}
             >
               {meta.label}
@@ -189,7 +189,7 @@ function Podium({ top, myId }: { top: LeagueEntry[]; myId: string }) {
           {e.name ?? "Estudante"}
         </p>
         <p className="text-[11px] font-semibold tabular-nums text-muted-foreground">
-          {e.monthlyXP.toLocaleString("pt-BR")}
+          {e.monthlyXP.toLocaleString("pt-BR")} XP
         </p>
         <div className={cn("mt-0.5 w-full rounded-t-xl", pedestal)}>
           <p className="pt-1 text-center text-sm font-extrabold text-foreground/70">{place}º</p>

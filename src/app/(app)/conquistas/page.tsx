@@ -12,7 +12,7 @@ export const metadata = { title: "Conquistas" }
 function fmtMetric(metric: string, v: number): string {
   if (metric === "totalStudyMinutes") {
     const h = v / 60
-    return `${Number.isInteger(h) ? h : Math.round(h * 10) / 10}h`
+    return `${(Math.round(h * 10) / 10).toLocaleString("pt-BR")}h`
   }
   return String(v)
 }

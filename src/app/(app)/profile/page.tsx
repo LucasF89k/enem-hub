@@ -136,6 +136,12 @@ export default async function ProfilePage() {
           />
         </div>
 
+        {/* Scrim: garante leitura do nome/nível sobre a nebulosa */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-[340px] bg-gradient-to-t from-black/60 via-black/30 to-transparent"
+        />
+
         <div className="relative z-10 mx-auto flex max-w-2xl flex-col items-center px-4">
           <AvatarUpload currentImage={user.image ?? null} initials={initials} />
           <h1 className="mt-3 text-2xl font-bold tracking-tight">{user.name ?? "Usuário"}</h1>
@@ -256,7 +262,7 @@ export default async function ProfilePage() {
 
         {/* Links */}
         <div className="mt-6 flex flex-col gap-2 px-4">
-          <LinkRow href="/analytics" label="Ver analytics" />
+          <LinkRow href="/analytics" label="Ver desempenho" />
           <LinkRow href="/ranking" label="Ranking semanal" />
           {/* Assinatura — destaque se Free, simples se Pro */}
           {isPro ? (

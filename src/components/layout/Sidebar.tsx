@@ -20,8 +20,8 @@ const PRIMARY_NAV = [
 ] as const
 
 const SECONDARY_NAV = [
-  { icon: BarChart2, label: "Analytics", href: "/analytics" },
-  { icon: Calendar, label: "Planner", href: "/planner" },
+  { icon: BarChart2, label: "Desempenho", href: "/analytics" },
+  { icon: Calendar, label: "Plano", href: "/planner" },
   { icon: Trophy, label: "Conquistas", href: "/conquistas" },
   { icon: MessageCircle, label: "Mentor", href: "/mentor" },
   { icon: Settings, label: "Configurações", href: "/profile/settings" },

@@ -11,7 +11,7 @@ import { AreaRadarChart } from "@/components/analytics/AreaRadarChart"
 import { ScoreLineChart } from "@/components/analytics/ScoreLineChart"
 import { CalendarHeatmap } from "@/components/analytics/CalendarHeatmap"
 
-export const metadata = { title: "Analytics" }
+export const metadata = { title: "Desempenho" }
 
 const AREA_SHORT: Record<string, string> = {
   "ciencias-natureza": "C. Natureza",
@@ -151,7 +151,7 @@ export default async function AnalyticsPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-6 space-y-8">
       <div>
-        <h1 className="text-2xl font-bold">Analytics</h1>
+        <h1 className="text-2xl font-bold">Desempenho</h1>
         <p className="text-sm text-muted-foreground">Seu desempenho e progresso</p>
       </div>
 

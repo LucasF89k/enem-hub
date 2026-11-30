@@ -128,7 +128,7 @@ export default async function FlashcardsPage() {
       <div className="flex items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-foreground">Flashcards</h2>
-          <p className="text-sm text-muted-foreground">Revisão espaçada com algoritmo SM-2</p>
+          <p className="text-sm text-muted-foreground">Revisão espaçada</p>
         </div>
         <CreateFlashcardDialog topics={pickTopics} size="sm" />
       </div>
