@@ -84,7 +84,10 @@ const { dbMock, awardXPMock } = vi.hoisted(() => ({
 }))
 
 vi.mock("@/lib/db", () => ({ db: dbMock }))
-vi.mock("@/lib/xp", () => ({ awardXP: (...args: unknown[]) => awardXPMock(...args) }))
+vi.mock("@/lib/xp", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/xp")>()),
+  awardXP: (...args: unknown[]) => awardXPMock(...args),
+}))
 
 describe("checkAchievements", () => {
   beforeEach(() => {
@@ -93,6 +96,7 @@ describe("checkAchievements", () => {
       streak: 7,
       totalXP: 0,
       currentLevel: 1,
+      lastStudyDate: new Date(), // estudou hoje -> streak efetivo = 7
     })
     dbMock.studySession.aggregate.mockResolvedValue({ _sum: { duration: 0 } })
     dbMock.userQuestion.findMany.mockResolvedValue([])
