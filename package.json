@@ -94,7 +94,7 @@
     "tailwindcss": "^4",
     "tsx": "^4.22.4",
     "typescript": "^5",
-    "vitest": "^5.0.1",
+    "vitest": "^5.1.2",
     "vitest-mock-extended": "^5.1.1"
   },
   "allowScripts": {
