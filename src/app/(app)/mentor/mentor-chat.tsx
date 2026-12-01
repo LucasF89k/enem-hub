@@ -523,7 +523,8 @@ export function MentorChat() {
       style={{ bottom: "calc(3.5rem + max(env(safe-area-inset-bottom), 0.5rem))" }}
     >
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-2 shrink-0 shadow-[0_1px_0_hsl(0_0%_100%/0.08)]">
+      <div className="shrink-0 px-4 py-2 shadow-[0_1px_0_hsl(0_0%_100%/0.08)]">
+        <div className="mx-auto flex w-full max-w-2xl items-center justify-between">
         <div className="flex items-center gap-2">
           <MentorMascot size={30} />
           <div>
@@ -541,10 +542,11 @@ export function MentorChat() {
           <Trash2 className="h-3.5 w-3.5" />
           <span className="hidden sm:inline text-xs">Limpar</span>
         </Button>
+        </div>
       </div>
 
       {/* Messages */}
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 space-y-4">
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 space-y-4 [&>*]:mx-auto [&>*]:w-full [&>*]:max-w-2xl">
         {isEmptyState ? (
           <div className="mx-auto flex min-h-full w-full max-w-lg flex-col items-center justify-center py-6 text-center">
             <span className="flex h-24 w-24 items-center justify-center rounded-full bg-foreground/[0.05] shadow-hairline">
@@ -678,8 +680,9 @@ export function MentorChat() {
       </div>
 
       {/* Quick action chips */}
+      {!isEmptyState && (
       <div className="px-4 py-2 shrink-0 shadow-[0_-1px_0_hsl(0_0%_100%/0.08)]">
-        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+        <div className="scroll-fade-x mx-auto flex max-w-2xl gap-2 pb-1">
           {QUICK_ACTIONS.map((action) => (
             <button
               key={action.label}
@@ -692,9 +695,11 @@ export function MentorChat() {
           ))}
         </div>
       </div>
+      )}
 
       {/* Input */}
       <div className="px-4 pb-2 pt-2 shrink-0">
+        <div className="mx-auto w-full max-w-2xl">
         {/* Preview do anexo (imagem ou PDF) */}
         {imageData && (
           <div className="mb-2 relative inline-block">
@@ -772,6 +777,7 @@ export function MentorChat() {
               <Send className="h-4 w-4" />
             </Button>
           )}
+        </div>
         </div>
       </div>
     </div>
