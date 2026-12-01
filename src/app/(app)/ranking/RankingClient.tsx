@@ -186,14 +186,15 @@ function Podium({ top, myId }: { top: LeagueEntry[]; myId: string }) {
       <div className="group flex flex-1 flex-col items-center gap-1.5">
         {place === 1 && <Crown className="h-4 w-4 text-[#e9c55c]" strokeWidth={1.75} />}
         <div className={cn("metal-ring", metal)}>
-        <Avatar className={cn(size, "ring-2 ring-background")}>
+        <Avatar className={cn(size, "bg-card ring-2 ring-background")}>
           <AvatarImage src={e.image ?? undefined} alt={e.name ?? "Avatar"} />
-          <AvatarFallback className="bg-primary/15 text-xs font-semibold text-primary">
+          {/* Fundo sólido: com fundo translúcido o aro metálico vazava por trás das iniciais */}
+          <AvatarFallback className={cn("bg-card font-semibold text-foreground", place === 1 ? "text-base" : "text-sm")}>
             {initials(e.name)}
           </AvatarFallback>
         </Avatar>
         </div>
-        <p className={cn("max-w-[80px] truncate text-center text-xs", e.userId === myId ? "font-bold text-primary" : "font-medium")}>
+        <p className={cn("line-clamp-2 max-w-[104px] text-balance text-center text-xs leading-tight", e.userId === myId ? "font-bold text-primary" : "font-medium text-foreground")}>
           {e.name ?? "Estudante"}
         </p>
         <p className="text-[11px] font-semibold tabular-nums text-muted-foreground">
