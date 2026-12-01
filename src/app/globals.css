@@ -389,3 +389,11 @@
 }
 *::-webkit-scrollbar-thumb:hover { background: hsl(0 0% 100% / 0.26); background-clip: padding-box; }
 *::-webkit-scrollbar-corner { background: transparent; }
+
+/* ── Wrapper por padding ─────────────────────────────────────
+   Barra de ponta a ponta com o conteúdo alinhado à largura do
+   conteúdo (64rem). CSS puro: calc() exige espaço em volta de + e -. */
+.wrap-px-content {
+  padding-left: max(1rem, calc((100% - 64rem) / 2 + 1rem));
+  padding-right: max(1rem, calc((100% - 64rem) / 2 + 1rem));
+}
