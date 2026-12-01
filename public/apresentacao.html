@@ -45,8 +45,9 @@ img,svg,canvas{display:block}
 .slide.active{visibility:visible}
 .slide::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 50% -10%, hsl(163 60% 58% / .12), transparent 70%);pointer-events:none}
 .slide > *{position:relative}
-.slide.space{background:var(--background) center/cover no-repeat}
-.slide.space::before{background:linear-gradient(90deg, hsl(220 26% 4% / .94) 28%, hsl(220 26% 4% / .5)), radial-gradient(60% 50% at 50% -10%, hsl(163 60% 58% / .14), transparent 70%)}
+/* foto da caverna empurrada para a direita, atrás da opala; o preto cresce da direita para a esquerda */
+.slide.space{background:var(--background) 560px center/auto 100% no-repeat}
+.slide.space::before{background:linear-gradient(270deg, hsl(220 26% 4% / .35) 0%, hsl(220 26% 4% / .45) 30%, hsl(220 26% 4% / .85) 52%, var(--background) 66%)}
 
 /* ── Texto: só estes papéis ── */
 .top{display:flex;justify-content:space-between;align-items:center;font-size:var(--fs-2);font-weight:500;color:hsl(210 20% 97% / .72);min-height:var(--s-5)}
