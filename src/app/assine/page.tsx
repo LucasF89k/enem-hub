@@ -52,13 +52,13 @@ async function getPlanoUsuario() {
 
 function BannerProAtivo({ plano, periodoFim }: { plano: PlanoTipo; periodoFim: Date | null }) {
   return (
-    <div className="rounded-2xl border border-amber-400/30 bg-amber-50 p-4 text-center dark:bg-amber-950/30">
-      <p className="font-semibold text-amber-700 dark:text-amber-400">
+    <div className="rounded-2xl border border-primary/30 bg-primary/5 p-4 text-center">
+      <p className="font-semibold text-primary">
         Você já é <strong>Vion Pro</strong>!{" "}
         {plano === PlanoTipo.PRO_ANUAL ? "Plano Anual" : "Plano Mensal"} ativo.
       </p>
       {periodoFim && (
-        <p className="mt-1 text-xs text-amber-600/80 dark:text-amber-500/70">
+        <p className="mt-1 text-xs text-muted-foreground">
           Válido até{" "}
           {periodoFim.toLocaleDateString("pt-BR", {
             day: "2-digit",
@@ -88,7 +88,7 @@ function CardMensal({ pro, precoMensal }: { pro: boolean; precoMensal: string })
             <h2 className="text-lg font-black text-zinc-900 dark:text-white">Mensal</h2>
             <p className="text-sm text-zinc-500 dark:text-zinc-400">Estude sem distrações</p>
           </div>
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-600 shadow">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary shadow">
             <span className="text-2xl">⭐</span>
           </div>
         </div>

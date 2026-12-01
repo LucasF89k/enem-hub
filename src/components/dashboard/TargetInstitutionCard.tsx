@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { GraduationCap } from "lucide-react"
+import { ChevronRight, GraduationCap } from "lucide-react"
 import { findUniversidade, TIPO_LABEL } from "@/constants/universidades"
 import { findCurso, estimateCutoff } from "@/constants/cursos"
 
@@ -20,10 +20,16 @@ export function TargetInstitutionCard({
     return (
       <Link
         href="/profile/settings"
-        className="mt-8 flex items-center gap-2 text-[12.5px] text-muted-foreground transition-colors hover:text-foreground"
+        className="group mt-8 flex w-full items-center gap-3 rounded-2xl bg-card px-4 py-3 shadow-hairline transition-colors duration-200 ease-soft hover:bg-foreground/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <GraduationCap className="h-4 w-4" />
-        Definir universidade-alvo para {curso.nome}
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
+          <GraduationCap className="h-4 w-4" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold text-foreground">Definir universidade-alvo</span>
+          <span className="block text-xs text-muted-foreground">Veja a nota de corte de {curso.nome}</span>
+        </span>
+        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 ease-soft group-hover:translate-x-0.5" />
       </Link>
     )
   }

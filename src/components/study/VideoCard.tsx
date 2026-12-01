@@ -41,12 +41,12 @@ export function VideoCard({ video, onOpen }: VideoCardProps) {
 
         {/* Badges */}
         {video.isHighlight && (
-          <span className="absolute top-2 left-2 rounded-full bg-yellow-400 text-yellow-900 text-[10px] font-bold px-2 py-0.5 leading-5">
+          <span className="absolute top-2 left-2 rounded-full bg-foreground text-background text-[10px] font-bold px-2 py-0.5 leading-5">
             ⭐ Recomendado
           </span>
         )}
         {video.watched && (
-          <span className="absolute top-2 right-2 flex items-center gap-1 rounded-full bg-green-500 text-white text-[10px] font-bold px-2 py-0.5 leading-5">
+          <span className="absolute top-2 right-2 flex items-center gap-1 rounded-full bg-primary text-primary-foreground text-[10px] font-bold px-2 py-0.5 leading-5">
             <CheckCircle2 className="h-2.5 w-2.5" />
             Assistido
           </span>

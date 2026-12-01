@@ -135,49 +135,51 @@ export default async function TopicPage({
   const wrongIds = [...latestByQ.entries()].filter(([, ok]) => !ok).map(([id]) => id)
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-6 space-y-5">
-      {/* Voltar + favorite */}
-      <div className="flex items-center justify-between gap-2">
-        <Link
-          href={`/study/${areaSlug}/${disciplineSlug}`}
-          aria-label="Voltar"
-          className="-ml-2 flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </Link>
-        <FavoriteButton
-          type={FavoriteType.CONTENT}
-          itemId={topic.id}
-          isFavorited={isFavorited}
-        />
-      </div>
-
-      {/* Topic header */}
-      <div className="space-y-2">
-        <h1 className="text-2xl font-bold leading-tight">{topic.name}</h1>
-        {topic.description && (
-          <p className="text-sm text-muted-foreground">{topic.description}</p>
-        )}
-        <div className="flex flex-wrap gap-2">
-          {topic.importance >= 4 && (
-            <Badge
-              variant="outline"
-              className="text-xs border-yellow-500/30 bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 gap-1"
-            >
-              <Star className="h-3 w-3 fill-current" />
-              {topic.importance === 5 ? "Alta importância" : "Importância média-alta"}
-            </Badge>
-          )}
-          {topic.frequency === 5 && (
-            <Badge
-              variant="outline"
-              className="text-xs border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-400 gap-1"
-            >
-              <Flame className="h-3 w-3" />
-              Muito cobrado no ENEM
-            </Badge>
-          )}
+    <div className="max-w-3xl mx-auto px-4 py-3 sm:py-6 space-y-3">
+      {/* Cabeçalho compacto: voltar + título + favorito numa linha */}
+      <div className="space-y-1.5">
+        <div className="flex items-center gap-1">
+          <Link
+            href={`/study/${areaSlug}/${disciplineSlug}`}
+            aria-label="Voltar"
+            className="-ml-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </Link>
+          <h1 className="min-w-0 flex-1 text-balance text-[22px] font-bold leading-tight tracking-tight sm:text-2xl">
+            {topic.name}
+          </h1>
+          <FavoriteButton
+            type={FavoriteType.CONTENT}
+            itemId={topic.id}
+            isFavorited={isFavorited}
+          />
         </div>
+        {(topic.importance >= 4 || topic.frequency === 5) && (
+          <div className="scroll-fade-x flex flex-nowrap gap-1.5">
+            {topic.importance >= 4 && (
+              <Badge
+                variant="outline"
+                className="shrink-0 gap-1 whitespace-nowrap border-border bg-foreground/[0.06] px-2 py-0 text-[11px] text-foreground"
+              >
+                <Star className="h-3 w-3 fill-current" />
+                {topic.importance === 5 ? "Alta importância" : "Importância média-alta"}
+              </Badge>
+            )}
+            {topic.frequency === 5 && (
+              <Badge
+                variant="outline"
+                className="shrink-0 gap-1 whitespace-nowrap border-border bg-foreground/[0.06] px-2 py-0 text-[11px] text-foreground"
+              >
+                <Flame className="h-3 w-3" />
+                Muito cobrado no ENEM
+              </Badge>
+            )}
+          </div>
+        )}
+        {topic.description && (
+          <p className="hidden text-sm text-muted-foreground sm:block">{topic.description}</p>
+        )}
       </div>
 
       {/* Tabs */}

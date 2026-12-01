@@ -39,7 +39,7 @@ const AREA_ACCENT: Record<string, { border: string; iconBg: string; icon: string
   "ciencias-natureza": {
     border: "border-border",
     iconBg: "bg-foreground/[0.06]",
-    icon: "text-sky-400",
+    icon: "text-foreground",
     bar: "",
   },
   "ciencias-humanas": {
@@ -51,13 +51,13 @@ const AREA_ACCENT: Record<string, { border: string; iconBg: string; icon: string
   linguagens: {
     border: "border-border",
     iconBg: "bg-foreground/[0.06]",
-    icon: "text-violet-400",
+    icon: "text-foreground",
     bar: "",
   },
   matematica: {
     border: "border-border",
     iconBg: "bg-foreground/[0.06]",
-    icon: "text-amber-400",
+    icon: "text-foreground",
     bar: "",
   },
 }
@@ -70,7 +70,7 @@ const FALLBACK_ACCENT = {
 }
 
 const SHORTCUTS: { icon: LucideIcon; title: string; sub: string; href: string }[] = [
-  { icon: Layers, title: "Flashcards", sub: "Revisão espaçada (SM-2)", href: "/flashcards" },
+  { icon: Layers, title: "Flashcards", sub: "Revisão espaçada", href: "/flashcards" },
   { icon: ClipboardList, title: "Simulados", sub: "Provas no estilo ENEM", href: "/simulados" },
   { icon: PenLine, title: "Redação", sub: "Escreva e receba correção", href: "/redacao" },
   { icon: LineChart, title: "Progresso", sub: "Seu desempenho e evolução", href: "/analytics" },

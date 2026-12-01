@@ -4,7 +4,7 @@ import { useState, useTransition } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Play, Loader2, Clock, FileText } from "lucide-react"
+import { Play, Loader2, Clock, FileText, ArrowRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { XpBadge } from "@/components/gamification/XpBadge"
 import { startSimuladoAndRedirect } from "@/app/actions/simulado.actions"
@@ -114,8 +114,8 @@ export function SimuladoStart({
           {fullInProgressId ? (
             <Button asChild className="w-full gap-2">
               <Link href={`/simulados/${simuladoId}/${fullInProgressId}`}>
-                <Play className="h-4 w-4 fill-current" />
                 Continuar tentativa
+                <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
           ) : (
@@ -169,8 +169,8 @@ export function SimuladoStart({
               ) : di.inProgressId ? (
                 <Button asChild className="w-full gap-2">
                   <Link href={`/simulados/${simuladoId}/${di.inProgressId}`}>
-                    <Play className="h-4 w-4 fill-current" />
                     Continuar {d.title}
+                    <ArrowRight className="h-4 w-4" />
                   </Link>
                 </Button>
               ) : (

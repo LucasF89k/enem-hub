@@ -15,15 +15,15 @@ import { TEMAS_HISTORICOS } from "@/constants/redacao-bank"
 export const metadata = { title: "Resultado" }
 
 const AREA_INFO: Record<string, { label: string; color: string }> = {
-  "ciencias-natureza": { label: "Ciências da Natureza", color: "text-green-500" },
-  "ciencias-humanas": { label: "Ciências Humanas", color: "text-blue-500" },
-  linguagens: { label: "Linguagens e Códigos", color: "text-purple-500" },
-  matematica: { label: "Matemática", color: "text-orange-500" },
+  "ciencias-natureza": { label: "Ciências da Natureza", color: "text-foreground" },
+  "ciencias-humanas": { label: "Ciências Humanas", color: "text-foreground" },
+  linguagens: { label: "Linguagens e Códigos", color: "text-foreground" },
+  matematica: { label: "Matemática", color: "text-foreground" },
 }
 
 function ScoreRing({ score }: { score: number }) {
   const color =
-    score >= 70 ? "text-green-500" : score >= 50 ? "text-yellow-500" : "text-red-500"
+    score >= 70 ? "text-primary" : score >= 50 ? "text-foreground" : "text-destructive"
   return (
     <div className="flex flex-col items-center">
       <span className={cn("text-5xl font-bold tabular-nums", color)}>{score}%</span>
@@ -155,11 +155,11 @@ export default async function SimuladoResultPage({
 
           <div className="flex flex-wrap justify-center gap-4 text-sm text-muted-foreground">
             <span className="flex items-center gap-1">
-              <CheckCircle2 className="h-4 w-4 text-green-500" />
+              <CheckCircle2 className="h-4 w-4 text-primary" />
               {totalCorrect} corretas
             </span>
             <span className="flex items-center gap-1">
-              <XCircle className="h-4 w-4 text-red-500" />
+              <XCircle className="h-4 w-4 text-destructive" />
               {totalQuestions - totalCorrect} erradas
             </span>
             {mins !== null && (
@@ -253,8 +253,8 @@ export default async function SimuladoResultPage({
                   notAnswered
                     ? "border-border bg-muted/30"
                     : isCorrect
-                    ? "border-green-500/30 bg-green-500/5"
-                    : "border-red-500/30 bg-red-500/5"
+                    ? "border-primary/30 bg-primary/5"
+                    : "border-destructive/30 bg-destructive/5"
                 )}
               >
                 <div className="flex items-start gap-3">
@@ -264,8 +264,8 @@ export default async function SimuladoResultPage({
                       notAnswered
                         ? "bg-muted text-muted-foreground"
                         : isCorrect
-                        ? "bg-green-500 text-white"
-                        : "bg-red-500 text-white"
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-destructive text-white"
                     )}
                   >
                     {notAnswered ? (
@@ -284,11 +284,11 @@ export default async function SimuladoResultPage({
                         <span className="text-muted-foreground">Não respondida</span>
                       ) : (
                         <>
-                          <span className={isCorrect ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"}>
+                          <span className={isCorrect ? "text-primary" : "text-destructive"}>
                             Sua: <strong>{selectedOpt?.letter ?? "-"}</strong>
                           </span>
                           {!isCorrect && (
-                            <span className="text-green-600 dark:text-green-400">
+                            <span className="text-primary">
                               Correta: <strong>{correctOpt?.letter ?? "-"}</strong>
                             </span>
                           )}

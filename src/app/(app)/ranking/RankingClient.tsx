@@ -88,7 +88,7 @@ function initials(name?: string | null) {
   return name.split(" ").map((n) => n[0]).slice(0, 2).join("").toUpperCase()
 }
 
-const MEDAL = ["text-yellow-500", "text-zinc-400", "text-amber-700"]
+const METAL = ["metal-gold", "metal-silver", "metal-bronze"]
 
 function RankList({ entries, myId }: { entries: RankEntry[]; myId: string }) {
   return (
@@ -101,7 +101,13 @@ function RankList({ entries, myId }: { entries: RankEntry[]; myId: string }) {
             className={cn("flex items-center gap-3 px-4 py-3", isMe && "bg-primary/5")}
           >
             <span className="w-6 text-center text-sm font-semibold tabular-nums text-muted-foreground">
-              {i < 3 ? <Medal className={cn("mx-auto h-4 w-4", MEDAL[i])} /> : i + 1}
+              {i < 3 ? (
+                <span className={cn("metal mx-auto grid h-6 w-6 place-items-center rounded-full text-[11px] font-bold", METAL[i])}>
+                  {i + 1}
+                </span>
+              ) : (
+                i + 1
+              )}
             </span>
             <Avatar className="h-9 w-9">
               <AvatarImage src={e.image ?? undefined} alt={e.name ?? "Avatar"} />
@@ -156,7 +162,7 @@ function LeagueStrip({ tier }: { tier: LeagueTier }) {
             <span
               className={cn(
                 "text-[9px] font-medium leading-tight",
-                isCurrent ? "text-foreground" : "text-muted-foreground/60",
+                isCurrent ? "text-foreground" : "text-muted-foreground",
               )}
             >
               {meta.label}
@@ -174,25 +180,28 @@ function Podium({ top, myId }: { top: LeagueEntry[]; myId: string }) {
   const slot = (e: LeagueEntry | undefined, place: 1 | 2 | 3) => {
     if (!e) return <div className="flex-1" />
     const size = place === 1 ? "h-16 w-16" : "h-12 w-12"
-    const pedestal = place === 1 ? "h-20 bg-primary/15" : place === 2 ? "h-14 bg-muted/50" : "h-10 bg-muted/40"
-    const ringColor = place === 1 ? "ring-yellow-400/70" : place === 2 ? "ring-zinc-300/60" : "ring-amber-700/60"
+    const pedestal = place === 1 ? "h-20" : place === 2 ? "h-14" : "h-10"
+    const metal = METAL[place - 1]
     return (
-      <div className="flex flex-1 flex-col items-center gap-1.5">
-        {place === 1 && <Crown className="h-4 w-4 text-yellow-400" />}
-        <Avatar className={cn(size, "ring-2", ringColor)}>
+      <div className="group flex flex-1 flex-col items-center gap-1.5">
+        {place === 1 && <Crown className="h-4 w-4 text-[#e9c55c]" strokeWidth={1.75} />}
+        <div className={cn("metal-ring", metal)}>
+        <Avatar className={cn(size, "bg-card ring-2 ring-background")}>
           <AvatarImage src={e.image ?? undefined} alt={e.name ?? "Avatar"} />
-          <AvatarFallback className="bg-primary/15 text-xs font-semibold text-primary">
+          {/* Fundo sólido: com fundo translúcido o aro metálico vazava por trás das iniciais */}
+          <AvatarFallback className={cn("bg-card font-semibold text-foreground", place === 1 ? "text-base" : "text-sm")}>
             {initials(e.name)}
           </AvatarFallback>
         </Avatar>
-        <p className={cn("max-w-[80px] truncate text-center text-xs", e.userId === myId ? "font-bold text-primary" : "font-medium")}>
+        </div>
+        <p className={cn("line-clamp-2 max-w-[104px] text-balance text-center text-xs leading-tight", e.userId === myId ? "font-bold text-primary" : "font-medium text-foreground")}>
           {e.name ?? "Estudante"}
         </p>
         <p className="text-[11px] font-semibold tabular-nums text-muted-foreground">
-          {e.monthlyXP.toLocaleString("pt-BR")}
+          {e.monthlyXP.toLocaleString("pt-BR")} XP
         </p>
-        <div className={cn("mt-0.5 w-full rounded-t-xl", pedestal)}>
-          <p className="pt-1 text-center text-sm font-extrabold text-foreground/70">{place}º</p>
+        <div className={cn("metal mt-0.5 w-full rounded-t-xl", metal, pedestal)}>
+          <p className="pt-1 text-center text-sm font-extrabold">{place}º</p>
         </div>
       </div>
     )
@@ -314,17 +323,19 @@ function LeagueTab({ league, myId }: { league: LeagueData | null; myId: string }
 function CopyCode({ code }: { code: string }) {
   const [copied, setCopied] = useState(false)
   return (
-    <button
+    <Button
+      variant="outline"
+      size="sm"
       onClick={() => {
         navigator.clipboard.writeText(code)
         setCopied(true)
         setTimeout(() => setCopied(false), 1500)
       }}
-      className="inline-flex items-center gap-1.5 rounded-lg border bg-muted/40 px-2.5 py-1 font-mono text-sm font-semibold tracking-widest hover:bg-muted"
+      className="font-mono tracking-widest"
     >
       {code}
-      {copied ? <Check className="h-3.5 w-3.5 text-accent" /> : <Copy className="h-3.5 w-3.5 text-muted-foreground" />}
-    </button>
+      {copied ? <Check className="text-accent" /> : <Copy className="text-muted-foreground" />}
+    </Button>
   )
 }
 

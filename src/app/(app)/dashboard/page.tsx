@@ -75,13 +75,18 @@ export default async function DashboardPage() {
   return (
     <div className="mx-auto flex w-full max-w-[460px] flex-col px-6 pb-16 pt-1 sm:px-8">
       {/* Hero: saudação/streak agora ficam no header (economia de espaço no topo) */}
-      <div className="flex flex-col items-center">
-        <div className="opal-enter mt-2 mb-5" style={{ animationDelay: "0ms" }}>
+      <div className="relative flex flex-col items-center">
+        {/* Scrim: garante leitura do texto sobre a nebulosa */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -inset-x-6 -top-1 z-0 h-[420px] bg-gradient-to-t from-black/60 via-black/30 to-transparent sm:-inset-x-8"
+        />
+        <div className="opal-enter relative z-10 mt-2 mb-5" style={{ animationDelay: "0ms" }}>
           <StudyScoreGauge minutes={minutesToday} goalMinutes={dailyGoal} label="Meta de estudo hoje" />
         </div>
 
         <div
-          className="opal-enter flex w-full items-start justify-center gap-4"
+          className="opal-enter relative z-10 flex w-full items-start justify-center gap-4"
           style={{ animationDelay: "140ms" }}
         >
           <MetricPill icon={Timer} value={`${minutesToday}m`} label="Foco" />
@@ -89,7 +94,7 @@ export default async function DashboardPage() {
           <MetricPill icon={Brain} value={dueReviews} label="Revisão" />
         </div>
 
-        <div className="opal-enter mt-6 w-full" style={{ animationDelay: "210ms" }}>
+        <div className="opal-enter relative z-10 mt-6 w-full" style={{ animationDelay: "210ms" }}>
           {dueReviews > 0 ? (
             <StudyNudgeCard
               icon={Brain}
@@ -164,17 +169,17 @@ export default async function DashboardPage() {
       {!isPro && (
         <Link
           href="/assine"
-          className="opal-enter mt-8 flex items-center gap-3 rounded-2xl bg-gradient-to-r from-violet-600/20 to-fuchsia-600/20 px-4 py-4 ring-1 ring-violet-500/30 transition-all hover:from-violet-600/30 hover:to-fuchsia-600/30 active:scale-[0.98]"
+          className="opal-enter mt-8 flex items-center gap-3 rounded-2xl bg-card px-4 py-4 shadow-card transition-all hover:bg-foreground/[0.04] active:scale-[0.98]"
           style={{ animationDelay: "560ms" }}
         >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-600 shadow">
-            <Crown className="h-5 w-5 text-white" />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <Crown className="h-5 w-5" />
           </div>
           <div className="flex-1">
-            <p className="text-sm font-bold text-violet-200">Torne-se Vion Pro</p>
-            <p className="text-xs text-violet-400">Mentor ilimitado, sem anúncios e muito mais</p>
+            <p className="text-sm font-bold text-foreground">Torne-se Vion Pro</p>
+            <p className="text-xs text-muted-foreground">Mentor ilimitado, sem anúncios e muito mais</p>
           </div>
-          <Zap className="h-4 w-4 shrink-0 text-amber-400" />
+          <Zap className="h-4 w-4 shrink-0 text-primary" />
         </Link>
       )}
     </div>

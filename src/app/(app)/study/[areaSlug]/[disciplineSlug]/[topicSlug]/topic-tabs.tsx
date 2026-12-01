@@ -16,7 +16,6 @@ import {
   Star,
   Code2,
   Brain,
-  Play,
   Sparkles,
 } from "lucide-react"
 import Link from "next/link"
@@ -34,7 +33,7 @@ const markdownComponents: Components = {
       return (
         <Link
           href={h}
-          className="font-medium text-blue-600 decoration-blue-400/50 underline-offset-2 hover:underline dark:text-blue-400"
+          className="font-medium text-primary decoration-primary/50 underline-offset-2 hover:underline"
         >
           {children}
         </Link>
@@ -45,7 +44,7 @@ const markdownComponents: Components = {
         href={h}
         target="_blank"
         rel="noopener noreferrer"
-        className="text-blue-600 hover:underline dark:text-blue-400"
+        className="text-primary hover:underline"
       >
         {children}
       </a>
@@ -89,28 +88,39 @@ export function TopicTabs({ topicId, topicName, content, flashcards, questions, 
   return (
     <Tabs defaultValue={defaultTab ?? "teoria"}>
       <StudyTimer />
-      <TabsList className="w-full grid grid-cols-5">
-        <TabsTrigger value="teoria" className="text-xs sm:text-sm">Teoria</TabsTrigger>
-        <TabsTrigger value="resumo" className="text-xs sm:text-sm">Resumo</TabsTrigger>
-        <TabsTrigger value="flashcards" className="text-xs sm:text-sm">
-          Cards{pendingReviews > 0 ? ` (${pendingReviews})` : ""}
-        </TabsTrigger>
-        <TabsTrigger value="questoes" className="text-xs sm:text-sm">Quest.</TabsTrigger>
-        <TabsTrigger value="videos" className="text-xs sm:text-sm gap-1">
-          <Play className="h-3 w-3 fill-current" />
-          {videos.length > 0 ? `${videos.length}` : "Vídeos"}
-        </TabsTrigger>
-      </TabsList>
+      <div className="sticky top-12 z-20 -mx-4 bg-background/90 px-4 py-2 backdrop-blur">
+        <TabsList
+          className="scroll-fade-x flex h-auto w-full justify-start gap-1 bg-muted p-1"
+          onScroll={(e) => { e.currentTarget.dataset.scrolled = String(e.currentTarget.scrollLeft > 0) }}
+        >
+          {[
+            { v: "teoria", label: "Teoria", n: 0 },
+            { v: "resumo", label: "Resumo", n: 0 },
+            { v: "flashcards", label: "Flashcards", n: flashcards.length },
+            { v: "questoes", label: "Questões", n: questions.length },
+            { v: "videos", label: "Vídeos", n: videos.length },
+          ].map((t) => (
+            <TabsTrigger
+              key={t.v}
+              value={t.v}
+              className="min-h-9 shrink-0 gap-1.5 px-3 text-[13px] data-[state=active]:bg-foreground data-[state=active]:text-background data-[state=active]:shadow-none"
+            >
+              {t.label}
+              {t.n > 0 ? <span className="text-xs font-normal opacity-60">{t.n}</span> : null}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </div>
 
       {/* ── Teoria ── */}
-      <TabsContent value="teoria" className="mt-4">
+      <TabsContent value="teoria" className="mt-2">
         {content ? (
           <article>
             <div className="flex items-center gap-2 mb-4 text-xs text-muted-foreground">
               <Clock className="h-3.5 w-3.5" />
               <span>~{content.readTime ?? 5} min de leitura</span>
             </div>
-            <div className="prose prose-sm dark:prose-invert max-w-none prose-headings:font-semibold prose-p:leading-relaxed">
+            <div className="prose prose-sm dark:prose-invert max-w-none prose-headings:font-semibold prose-p:leading-relaxed prose-p:text-pretty [&>h1:first-child]:hidden prose-h2:text-xl prose-h2:mt-6 prose-h2:mb-2 sm:prose-h2:text-2xl">
               <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw, rehypeSanitize]} components={markdownComponents}>{content.body}</ReactMarkdown>
             </div>
           </article>
@@ -175,7 +185,7 @@ export function TopicTabs({ topicId, topicName, content, flashcards, questions, 
                 <ul className="space-y-2">
                   {content.tips.map((tip, i) => (
                     <li key={i} className="flex items-start gap-2 text-sm">
-                      <Lightbulb className="h-3.5 w-3.5 mt-0.5 shrink-0 text-yellow-500" />
+                      <Lightbulb className="h-3.5 w-3.5 mt-0.5 shrink-0 text-primary" />
                       {tip}
                     </li>
                   ))}
@@ -213,34 +223,33 @@ export function TopicTabs({ topicId, topicName, content, flashcards, questions, 
 
       {/* ── Flashcards ── */}
       <TabsContent value="flashcards" className="mt-4 space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="text-sm">
-            <div>
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm">
+            <span>
               <span className="font-semibold">{flashcards.length}</span>
               <span className="text-muted-foreground"> flashcards</span>
               {pendingReviews > 0 && (
-                <span className="text-warning ml-2">· {pendingReviews} pendentes</span>
+                <span className="text-muted-foreground">
+                  {" · "}
+                  <span className="font-semibold text-foreground">{pendingReviews}</span> para revisar
+                </span>
               )}
-            </div>
-            <div className="mt-1 flex items-center gap-1.5">
-              <XpBadge xp={5} />
-              <span className="text-[11px] text-muted-foreground">por card</span>
-            </div>
+            </span>
+            <span className="text-[11px] text-muted-foreground">+5 XP por card</span>
           </div>
           <div className="flex items-center gap-2">
+            <Button asChild className="h-11 flex-1">
+              <Link href={`/flashcards/review?topicId=${topicId}`}>
+                <Brain className="mr-1.5 h-4 w-4" />
+                Iniciar revisão
+              </Link>
+            </Button>
             <CreateFlashcardDialog
               fixedTopicId={topicId}
               fixedTopicName={topicName}
               label="Criar"
-              size="sm"
-              variant="outline"
+              variant="secondary"
             />
-            <Button asChild size="sm">
-              <Link href={`/flashcards/review?topicId=${topicId}`}>
-                <Brain className="mr-1.5 h-3.5 w-3.5" />
-                Iniciar revisão
-              </Link>
-            </Button>
           </div>
         </div>
 
@@ -267,10 +276,10 @@ export function TopicTabs({ topicId, topicName, content, flashcards, questions, 
                     {group.cards.map((card) => (
                       <Card key={card.id} className="overflow-hidden">
                         <CardContent className="py-3 px-4">
-                          <p className="text-sm line-clamp-2">{card.front}</p>
-                          <Badge variant="secondary" className="text-[10px] mt-1.5">
-                            {card.type}
+                          <Badge variant="secondary" className="mb-1.5 text-[10px]">
+                            {card.type === "CLOZE" ? "Lacuna" : card.type === "BASIC" ? "Pergunta" : card.type}
                           </Badge>
+                          <p className="text-sm line-clamp-2 text-pretty">{card.front}</p>
                         </CardContent>
                       </Card>
                     ))}
@@ -290,11 +299,7 @@ export function TopicTabs({ topicId, topicName, content, flashcards, questions, 
       </TabsContent>
 
       {/* ── Questões (respondidas aqui mesmo) ── */}
-      <TabsContent value="questoes" className="mt-4 space-y-3">
-        <div className="flex items-center gap-1.5">
-          <XpBadge xp={10} />
-          <span className="text-[11px] text-muted-foreground">por acerto · +2 XP por tentativa</span>
-        </div>
+      <TabsContent value="questoes" className="mt-3 space-y-3">
         <TopicQuestionsInline questions={questions} wrongIds={wrongIds} pendingQuestionsCount={pendingQuestionsCount} />
       </TabsContent>
 

@@ -18,9 +18,9 @@ const PAGE_TITLES: Record<string, string> = {
   "/flashcards": "Flashcards",
   "/simulados": "Simulados",
   "/redacao": "Redação",
-  "/planner": "Planner",
+  "/planner": "Plano",
   "/notes": "Notas",
-  "/analytics": "Analytics",
+  "/analytics": "Desempenho",
   "/profile": "Perfil",
   "/mentor": "Mentor ENEM",
   "/conquistas": "Conquistas",
@@ -69,7 +69,7 @@ export function Header({ actions, className, user }: HeaderProps) {
       className={cn(
         "flex items-center h-12 px-4 gap-3 sticky top-0 z-40 shrink-0 transition-colors",
         transparentHeader
-          ? "border-b border-transparent bg-transparent"
+          ? "header-scrim border-b border-transparent bg-transparent"
           : "border-b border-border bg-background/80 backdrop-blur-sm",
         className
       )}
@@ -89,8 +89,8 @@ export function Header({ actions, className, user }: HeaderProps) {
           <h1 className="text-base font-semibold text-foreground truncate">
             Olá, {firstName}
           </h1>
-          <span className="flex items-center gap-1 rounded-full bg-warning/12 px-2 py-0.5 text-xs font-semibold text-warning">
-            <Flame className="h-3 w-3 fill-warning" />
+          <span className="flex items-center gap-1 rounded-full bg-foreground/[0.06] px-2 py-0.5 text-xs font-semibold text-foreground">
+            <Flame className="h-3 w-3 fill-foreground" />
             {user?.streak ?? 0}
           </span>
         </div>
@@ -113,9 +113,9 @@ export function Header({ actions, className, user }: HeaderProps) {
         <Link
           href="/conquistas"
           aria-label="Ver minhas conquistas"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-primary"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-foreground/[0.06] text-foreground shadow-hairline transition-colors duration-200 ease-soft hover:bg-foreground/[0.1]"
         >
-          <Trophy className="h-4 w-4" />
+          <Trophy className="h-[18px] w-[18px]" />
         </Link>
       )}
 

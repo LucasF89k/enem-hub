@@ -36,8 +36,8 @@ function RatingLegend() {
         <p className="mb-2 font-semibold">Como avaliar</p>
         <ul className="space-y-1.5 text-muted-foreground">
           <li><span className="font-semibold text-red-500">Errei</span>: não lembrei (volta logo).</li>
-          <li><span className="font-semibold text-orange-500">Difícil</span>: acertei com muito esforço.</li>
-          <li><span className="font-semibold text-blue-500">Bom</span>: acertei, mas <b className="text-foreground">ainda vale revisar de novo</b> em breve.</li>
+          <li><span className="font-semibold text-foreground">Difícil</span>: acertei com muito esforço.</li>
+          <li><span className="font-semibold text-primary">Bom</span>: acertei, mas <b className="text-foreground">ainda vale revisar de novo</b> em breve.</li>
           <li><span className="font-semibold text-green-500">Fácil</span>: acertei tranquilo, já domino (espaça bastante).</li>
         </ul>
       </PopoverContent>
@@ -148,7 +148,7 @@ export function FlashcardReviewScreen({
       x.set(0)
       handleRating(1)
     } else {
-      animate(x, 0, { type: "spring", stiffness: 400, damping: 30 })
+      animate(x, 0, { duration: 0.3, ease: [0.2, 0.8, 0.2, 1] })
     }
   }
 
@@ -181,8 +181,8 @@ export function FlashcardReviewScreen({
         <div className="grid grid-cols-4 gap-2 w-full">
           {([
             { label: "Errei", count: stats.again, color: "text-red-500" },
-            { label: "Difícil", count: stats.hard, color: "text-orange-500" },
-            { label: "Bom", count: stats.good, color: "text-blue-500" },
+            { label: "Difícil", count: stats.hard, color: "text-foreground" },
+            { label: "Bom", count: stats.good, color: "text-primary" },
             { label: "Fácil", count: stats.easy, color: "text-green-500" },
           ] as const).map(({ label, count, color }) => (
             <div key={label} className="flex flex-col items-center rounded-xl border bg-card p-2 gap-0.5">
@@ -371,7 +371,7 @@ export function FlashcardReviewScreen({
 
         <Button
           variant="outline"
-          className="h-14 flex-col gap-0.5 border-orange-500/40 bg-orange-500/10 text-orange-600 hover:bg-orange-500/20 dark:text-orange-400"
+          className="h-14 flex-col gap-0.5 border-border bg-foreground/[0.04] text-foreground hover:bg-foreground/[0.08]"
           onClick={() => handleRating(2)}
           disabled={isPending}
         >
@@ -381,7 +381,7 @@ export function FlashcardReviewScreen({
 
         <Button
           variant="outline"
-          className="h-14 flex-col gap-0.5 border-blue-500/40 bg-blue-500/10 text-blue-600 hover:bg-blue-500/20 dark:text-blue-400"
+          className="h-14 flex-col gap-0.5 border-primary/40 bg-primary/10 text-primary hover:bg-primary/20"
           onClick={() => handleRating(3)}
           disabled={isPending}
         >

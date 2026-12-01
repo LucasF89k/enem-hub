@@ -12,7 +12,7 @@ import { AreaRadarChart } from "@/components/analytics/AreaRadarChart"
 import { ScoreLineChart } from "@/components/analytics/ScoreLineChart"
 import { CalendarHeatmap } from "@/components/analytics/CalendarHeatmap"
 
-export const metadata = { title: "Analytics" }
+export const metadata = { title: "Desempenho" }
 
 const AREA_SHORT: Record<string, string> = {
   "ciencias-natureza": "C. Natureza",
@@ -152,7 +152,7 @@ export default async function AnalyticsPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-6 space-y-8">
       <div>
-        <h1 className="text-2xl font-bold">Analytics</h1>
+        <h1 className="text-2xl font-bold">Desempenho</h1>
         <p className="text-sm text-muted-foreground">Seu desempenho e progresso</p>
       </div>
 
@@ -174,14 +174,14 @@ export default async function AnalyticsPage() {
         </Card>
         <Card>
           <CardContent className="pt-4 pb-4 flex flex-col items-center gap-1">
-            <Flame className="h-5 w-5 text-orange-500" />
+            <Flame className="h-5 w-5 text-foreground" />
             <p className="text-2xl font-bold">{effectiveStreak(profile?.streak ?? 0, profile?.lastStudyDate ?? null)}</p>
             <p className="text-xs text-muted-foreground">Dias de streak</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-4 pb-4 flex flex-col items-center gap-1">
-            <Zap className="h-5 w-5 text-yellow-500" />
+            <Zap className="h-5 w-5 text-foreground" />
             <p className="text-2xl font-bold">{(profile?.totalXP ?? 0).toLocaleString("pt-BR")}</p>
             <p className="text-xs text-muted-foreground">XP total</p>
           </CardContent>

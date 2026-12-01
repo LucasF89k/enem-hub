@@ -178,7 +178,7 @@ export default async function SimuladoDetailPage({
                   <div className="text-right">
                     <p className={cn(
                       "text-lg font-bold",
-                      (a.scoreTotal ?? 0) >= 70 ? "text-green-500" : (a.scoreTotal ?? 0) >= 50 ? "text-yellow-500" : "text-red-500"
+                      (a.scoreTotal ?? 0) >= 70 ? "text-primary" : (a.scoreTotal ?? 0) >= 50 ? "text-foreground" : "text-destructive"
                     )}>
                       {a.scoreTotal ?? 0}%
                     </p>

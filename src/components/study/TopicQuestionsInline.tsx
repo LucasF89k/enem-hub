@@ -31,10 +31,10 @@ const DIFFICULTY_LABEL: Record<string, string> = {
   VERY_HARD: "Muito difícil",
 }
 const DIFFICULTY_CLASS: Record<string, string> = {
-  EASY: "border-green-500/30 bg-green-500/10 text-green-700 dark:text-green-400",
-  MEDIUM: "border-yellow-500/30 bg-yellow-500/10 text-yellow-700 dark:text-yellow-400",
-  HARD: "border-orange-500/30 bg-orange-500/10 text-orange-700 dark:text-orange-400",
-  VERY_HARD: "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-400",
+  EASY: "border-border bg-foreground/[0.04] text-muted-foreground",
+  MEDIUM: "border-border bg-foreground/[0.04] text-foreground",
+  HARD: "border-primary/30 bg-primary/10 text-primary",
+  VERY_HARD: "border-primary/40 bg-primary/15 text-primary",
 }
 
 type Filter = "all" | "EASY" | "MEDIUM" | "HARD" | "shuffle" | "wrong"
@@ -55,14 +55,14 @@ function shuffleArr<T>(arr: T[]): T[] {
 function ManutencaoNotice({ count }: { count: number }) {
   if (count <= 0) return null
   return (
-    <div className="flex items-center gap-2.5 rounded-xl border border-dashed border-border bg-muted/30 px-3.5 py-2.5 text-xs text-muted-foreground">
-      <Wrench className="h-4 w-4 shrink-0" />
+    <p className="flex items-start gap-1.5 text-[11px] leading-snug text-muted-foreground">
+      <Wrench className="mt-px h-3 w-3 shrink-0" />
       <span>
         {count === 1
           ? "1 questão deste tópico está em manutenção (aguardando material) e não aparece aqui."
           : `${count} questões deste tópico estão em manutenção (aguardando material) e não aparecem aqui.`}
       </span>
-    </div>
+    </p>
   )
 }
 
@@ -83,7 +83,7 @@ function FilterBar({
       key={f}
       onClick={() => onChangeFilter(f)}
       className={cn(
-        "shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs transition-colors",
+        "shrink-0 whitespace-nowrap rounded-full border px-3 py-2 text-xs transition-colors",
         filter === f ? "border-primary bg-primary/10 font-semibold text-primary" : "bg-background hover:bg-muted",
       )}
     >
@@ -91,7 +91,10 @@ function FilterBar({
     </button>
   )
   return (
-    <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+    <div
+      className="scroll-fade-x flex gap-2 pb-1"
+      onScroll={(e) => { e.currentTarget.dataset.scrolled = String(e.currentTarget.scrollLeft > 0) }}
+    >
       {chip("all", "Todas")}
       {chip("shuffle", "Misturar")}
       {counts.easy > 0 && chip("EASY", "Fáceis", ` ${counts.easy}`)}
@@ -272,21 +275,21 @@ export function TopicQuestionsInline({
         ? "border-primary bg-primary/10 ring-1 ring-primary"
         : "border-border bg-card hover:bg-muted/50 cursor-pointer"
     }
-    if (optId === result?.correctId) return "border-green-500 bg-green-500/12 ring-1 ring-green-500/50"
-    if (optId === selectedId && !result?.isCorrect) return "border-red-500 bg-red-500/12 ring-1 ring-red-500/50"
+    if (optId === result?.correctId) return "border-primary bg-primary/12 ring-1 ring-primary/50"
+    if (optId === selectedId && !result?.isCorrect) return "border-destructive bg-destructive/12 ring-1 ring-destructive/50"
     return "border-border bg-card opacity-50"
   }
   function letterClass(optId: string) {
     if (!confirmed) {
       return optId === selectedId ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
     }
-    if (optId === result?.correctId) return "bg-green-500 text-white"
-    if (optId === selectedId && !result?.isCorrect) return "bg-red-500 text-white"
+    if (optId === result?.correctId) return "bg-primary text-white"
+    if (optId === selectedId && !result?.isCorrect) return "bg-destructive text-white"
     return "bg-muted text-muted-foreground"
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <StreakFlameOverlay
         open={flame !== null}
         onClose={() => setFlame(null)}
@@ -294,15 +297,17 @@ export function TopicQuestionsInline({
         streak={flame?.streak ?? 0}
       />
 
-      <ManutencaoNotice count={pendingQuestionsCount} />
       <FilterBar filter={filter} counts={counts} onChangeFilter={changeFilter} />
 
-      {/* Progresso */}
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-muted-foreground">
-          Questão {index + 1} de {active.length}
+      {/* Progresso: contador em cima, XP embaixo */}
+      <div className="flex items-center justify-between gap-2">
+        <span className="min-w-0">
+          <span className="block text-xs font-medium text-foreground">
+            Questão {index + 1} de {active.length}
+          </span>
+          <span className="block text-[11px] text-muted-foreground">+10 XP por acerto, +2 por tentativa</span>
         </span>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           {answeredCount > 0 && (
             <span className="text-xs text-muted-foreground">
               {correctCount}/{answeredCount} certas
@@ -378,18 +383,18 @@ export function TopicQuestionsInline({
             <div
               className={cn(
                 "flex items-center gap-3 rounded-xl border px-4 py-3",
-                result.isCorrect ? "border-green-500/30 bg-green-500/12" : "border-red-500/30 bg-red-500/12",
+                result.isCorrect ? "border-primary/30 bg-primary/12" : "border-destructive/30 bg-destructive/12",
               )}
             >
               {result.isCorrect ? (
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-green-500" />
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-primary" />
               ) : (
-                <XCircle className="h-5 w-5 shrink-0 text-red-500" />
+                <XCircle className="h-5 w-5 shrink-0 text-destructive" />
               )}
               <p
                 className={cn(
                   "flex items-center gap-1.5 font-semibold",
-                  result.isCorrect ? "text-green-700 dark:text-green-400" : "text-red-700 dark:text-red-400",
+                  result.isCorrect ? "text-primary" : "text-destructive",
                 )}
               >
                 {result.isCorrect ? "Correto!" : "Errado"}
@@ -424,6 +429,11 @@ export function TopicQuestionsInline({
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Aviso de manutenção no rodapé, fora do caminho da questão */}
+      <div className="border-t border-border pt-3">
+        <ManutencaoNotice count={pendingQuestionsCount} />
+      </div>
     </div>
   )
 }

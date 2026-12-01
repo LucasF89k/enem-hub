@@ -39,7 +39,7 @@ export async function RevisoesPendentesCard({ userId }: { userId: string }) {
         </div>
 
         {dueCount > 0 && (
-          <p className="text-xs text-warning">
+          <p className="text-xs text-muted-foreground">
             {dueCount} vencido{dueCount !== 1 ? "s" : ""} hoje
           </p>
         )}

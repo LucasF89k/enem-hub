@@ -103,7 +103,7 @@ export function CreateFlashcardDialog({
           <DialogDescription>
             {fixedTopicName
               ? `Será adicionado a "${fixedTopicName}".`
-              : "Crie um card próprio. Ele entra na sua revisão espaçada (SM-2)."}
+              : "Crie um card próprio. Ele entra na sua revisão espaçada."}
           </DialogDescription>
         </DialogHeader>
 

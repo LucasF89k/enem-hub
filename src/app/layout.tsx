@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     template: "%s | Vion",
   },
   description:
-    "Plataforma completa de preparação para o ENEM, focada em candidatos a Medicina. Flashcards SM-2, banco de questões, simulados e Mentor IA.",
+    "Plataforma completa de preparação para o ENEM, focada em candidatos a Medicina. Flashcards com revisão espaçada, banco de questões, simulados e Mentor IA.",
   manifest: "/manifest.json",
   keywords: ["ENEM", "Medicina", "preparatório", "flashcards", "questões", "simulado"],
   authors: [{ name: "Vion" }],

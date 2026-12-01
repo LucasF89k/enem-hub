@@ -49,10 +49,10 @@ const AREA_LABEL: Record<string, string> = {
 }
 
 const AREA_COLOR: Record<string, string> = {
-  "ciencias-natureza": "bg-green-500/20 text-green-700 dark:text-green-400",
-  "ciencias-humanas": "bg-blue-500/20 text-blue-700 dark:text-blue-400",
-  linguagens: "bg-purple-500/20 text-purple-700 dark:text-purple-400",
-  matematica: "bg-orange-500/20 text-orange-700 dark:text-orange-400",
+  "ciencias-natureza": "bg-foreground/[0.06] text-foreground",
+  "ciencias-humanas": "bg-foreground/[0.06] text-foreground",
+  linguagens: "bg-foreground/[0.06] text-foreground",
+  matematica: "bg-foreground/[0.06] text-foreground",
 }
 
 function formatTime(seconds: number) {
@@ -179,9 +179,9 @@ export function SimuladoResolver({
 
   const timerColor =
     timeLeft < 300
-      ? "text-red-500"
+      ? "text-destructive"
       : timeLeft < 900
-      ? "text-yellow-500"
+      ? "text-foreground"
       : "text-foreground"
 
   return (
@@ -239,9 +239,9 @@ export function SimuladoResolver({
                     isCurrent
                       ? "bg-primary text-primary-foreground"
                       : isReview
-                      ? "bg-yellow-500/20 text-yellow-700 dark:text-yellow-400 border border-yellow-500/40"
+                      ? "bg-foreground text-background"
                       : isAnswered
-                      ? "bg-green-500/20 text-green-700 dark:text-green-400"
+                      ? "bg-primary/20 text-primary"
                       : "bg-muted text-muted-foreground hover:bg-muted/80"
                   )}
                 >
@@ -252,11 +252,11 @@ export function SimuladoResolver({
           </div>
           <div className="mt-3 space-y-1 text-[10px] text-muted-foreground">
             <div className="flex items-center gap-1.5">
-              <div className="h-2.5 w-2.5 rounded bg-green-500/30" />
+              <div className="h-2.5 w-2.5 rounded bg-primary/30" />
               Respondida
             </div>
             <div className="flex items-center gap-1.5">
-              <div className="h-2.5 w-2.5 rounded border border-yellow-500/50 bg-yellow-500/20" />
+              <Flag className="h-2.5 w-2.5" />
               Marcada
             </div>
             <div className="flex items-center gap-1.5">
@@ -294,9 +294,9 @@ export function SimuladoResolver({
                         isCurrent
                           ? "bg-primary text-primary-foreground"
                           : isReview
-                          ? "bg-yellow-500/20 text-yellow-700 dark:text-yellow-400 border border-yellow-500/40"
+                          ? "bg-foreground text-background"
                           : isAnswered
-                          ? "bg-green-500/20 text-green-700 dark:text-green-400"
+                          ? "bg-primary/20 text-primary"
                           : "bg-muted text-muted-foreground"
                       )}
                     >
@@ -341,7 +341,7 @@ export function SimuladoResolver({
                   className={cn(
                     "flex items-center gap-1 text-xs px-2 py-1 rounded-lg transition-colors",
                     isMarked
-                      ? "bg-yellow-500/20 text-yellow-600 dark:text-yellow-400"
+                      ? "bg-foreground text-background"
                       : "text-muted-foreground hover:bg-muted"
                   )}
                 >
@@ -448,7 +448,7 @@ export function SimuladoResolver({
             <DialogDescription>
               Você respondeu {totalAnswered} de {questions.length} questões.
               {totalAnswered < questions.length && (
-                <span className="block mt-1 text-yellow-600 dark:text-yellow-400">
+                <span className="block mt-1 text-foreground">
                   {questions.length - totalAnswered} questão(ões) sem resposta.
                 </span>
               )}

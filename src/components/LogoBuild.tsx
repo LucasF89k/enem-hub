@@ -83,7 +83,7 @@ export function LogoBuild() {
       <motion.g
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1.15, type: "spring", stiffness: 340, damping: 15 }}
+        transition={{ delay: 1.15, duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
       >
         <image href={PNG} x="0" y="0" width="279" height="263" mask="url(#lg-dot)" />
       </motion.g>

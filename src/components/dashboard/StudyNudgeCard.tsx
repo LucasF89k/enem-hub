@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { buttonVariants } from "@/components/ui/button"
 import { ArrowRight, type LucideIcon } from "lucide-react"
 
 /** Card de sugestão/ação estilo "nudge" (Opal §4.4). */
@@ -27,10 +28,10 @@ export function StudyNudgeCard({
       <p className="mt-1 text-sm text-muted-foreground">{description}</p>
       <Link
         href={href}
-        className="mt-4 flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+        className={buttonVariants({ size: "lg", className: "mt-4 w-full" })}
       >
         {ctaLabel}
-        <ArrowRight className="h-3.5 w-3.5" />
+        <ArrowRight />
       </Link>
     </div>
   )
