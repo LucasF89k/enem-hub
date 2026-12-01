@@ -22,6 +22,13 @@ test.beforeEach(async ({ page }) => {
 })
 
 async function entrar(page: Page) {
+  // A sessão vem do auth.setup.ts (storageState). Só entra pela tela de
+  // login se ela não existir, pra não estourar o limite de tentativas.
+  await page.goto("/dashboard")
+  if (!page.url().includes("/login")) {
+    await page.waitForSelector("text=Estudar", { timeout: 60_000 })
+    return
+  }
   await page.goto("/login")
   await page.fill('input[type="email"]', USUARIO.email)
   await page.fill('input[type="password"]', USUARIO.senha)
@@ -54,6 +61,8 @@ test("CTE-11: a barra de navegacao leva aos modulos principais", async ({ page }
   ]
 
   for (const [nome, url] of rotas) {
+    // Perfil fica dentro do menu "Mais" da barra de baixo.
+    if (nome === "Perfil") await page.getByRole("button", { name: "Mais opções" }).click()
     await page.getByRole("link", { name: nome }).click()
     await expect(page).toHaveURL(url)
   }
@@ -62,6 +71,11 @@ test("CTE-11: a barra de navegacao leva aos modulos principais", async ({ page }
 test("o painel mostra a contagem regressiva e a trilha do usuario", async ({ page }) => {
   await entrar(page)
 
-  await expect(page.getByText(/contagem para o enem/i)).toBeVisible()
-  await expect(page.getByText(/trilha/i).first()).toBeVisible()
+  // Com data do ENEM definida, o contador mostra dias/horas e a trilha.
+  // Sem data (conta nova), mostra o atalho para definir a data.
+  const semData = page.getByText(/definir a data do enem/i)
+  await expect(page.getByText(/^dias$/i).first().or(semData)).toBeVisible()
+  if (!(await semData.isVisible().catch(() => false))) {
+    await expect(page.getByText(/trilha/i).first()).toBeVisible()
+  }
 })

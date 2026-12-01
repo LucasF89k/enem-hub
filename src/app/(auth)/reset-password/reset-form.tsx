@@ -76,12 +76,12 @@ export function ResetPasswordForm({ token }: { token: string }) {
             <Input
               id="password"
               type={show ? "text" : "password"}
-              placeholder="Mínimo 6 caracteres"
+              placeholder="8+ caracteres, 1 maiúscula e 1 número"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="pr-10"
               required
-              minLength={6}
+              minLength={8}
             />
             <button
               type="button"
@@ -103,7 +103,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
             required
-            minLength={6}
+            minLength={8}
           />
         </div>
 

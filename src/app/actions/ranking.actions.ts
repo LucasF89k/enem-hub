@@ -3,12 +3,14 @@
 import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { revalidatePath } from "next/cache"
+import { randomInt } from "crypto"
+import { rateLimit } from "@/lib/rate-limit"
 
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789" // sem I/O/0/1 (confusão)
 
 function genCode(len = 6): string {
   let c = ""
-  for (let i = 0; i < len; i++) c += ALPHABET[Math.floor(Math.random() * ALPHABET.length)]
+  for (let i = 0; i < len; i++) c += ALPHABET[randomInt(ALPHABET.length)] // aleatório criptográfico: o código é a única chave de acesso ao grupo
   return c
 }
 
@@ -54,6 +56,12 @@ export async function joinRankingGroup(
 ): Promise<{ success: boolean; groupId?: string; name?: string; error?: string }> {
   const session = await auth()
   if (!session?.user?.id) return { success: false, error: "Não autenticado" }
+
+  // Sem limite, dá pra testar códigos em sequência até cair num grupo alheio.
+  const limite = await rateLimit("ranking-join", session.user.id, 10, 60 * 60 * 1000)
+  if (!limite.allowed) {
+    return { success: false, error: "Muitas tentativas. Tente de novo mais tarde." }
+  }
 
   const normalized = (code || "").trim().toUpperCase()
   if (!normalized) return { success: false, error: "Informe o código" }

@@ -91,3 +91,6 @@ shot*.mjs
 inspect*.mjs
 *-check.png
 screenshot-*.png
+
+# sessão salva pelos testes E2E (contém cookie de login)
+/e2e/.auth/

@@ -13,7 +13,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { saveEssayBody, evaluateEssay } from "@/app/actions/essay.actions"
+import { saveEssayBody, evaluateEssay, deleteEssay } from "@/app/actions/essay.actions"
 import { toast } from "sonner"
 import { CONECTIVOS, ESTRUTURAS_PROPOSTA, REPERTORIOS } from "@/constants/redacao-bank"
 import {
@@ -26,6 +26,7 @@ import {
   Timer,
   AlertTriangle,
   XCircle,
+  Trash2,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { XpBadge } from "@/components/gamification/XpBadge"
@@ -128,6 +129,26 @@ export function EssayEditor({
     feedback,
   }
   const [isEvaluating, startEvaluate] = useTransition()
+  // Exclusão em dois cliques (sem window.confirm, que some em alguns
+  // navegadores de app instalado): o 1º mostra "Confirmar exclusão".
+  const [confirmandoExclusao, setConfirmandoExclusao] = useState(false)
+  const [isDeleting, startDelete] = useTransition()
+  const handleDelete = () => {
+    if (!confirmandoExclusao) {
+      setConfirmandoExclusao(true)
+      return
+    }
+    startDelete(async () => {
+      try {
+        await deleteEssay(essayId) // redireciona para /redacao
+      } catch (e) {
+        // o redirect do Next chega aqui como erro especial: deixa passar
+        if (e instanceof Error && e.message.includes("NEXT_REDIRECT")) throw e
+        toast.error("Não foi possível excluir a redação. Tente novamente.")
+        setConfirmandoExclusao(false)
+      }
+    })
+  }
   const [evalError, setEvalError] = useState<string | null>(null)
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -236,6 +257,21 @@ export function EssayEditor({
             <span className="sm:hidden">{expired ? "0:00" : formatCountdown(remaining)}</span>
           </span>
           <SaveStatus status={saveStatus} />
+          {/* Excluir fica no topo: no rodapé, em tela de celular, o botão
+              quebrava de linha e ficava coberto pelo texto. */}
+          <Button
+            variant={confirmandoExclusao ? "destructive" : "ghost"}
+            size="sm"
+            onClick={handleDelete}
+            onBlur={() => !isDeleting && setConfirmandoExclusao(false)}
+            disabled={isDeleting}
+            className="gap-1 px-2"
+            aria-label={confirmandoExclusao ? "Confirmar exclusão da redação" : "Excluir redação"}
+            title={confirmandoExclusao ? "Toque de novo para excluir" : "Excluir redação"}
+          >
+            {isDeleting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+            {confirmandoExclusao && <span>Confirmar</span>}
+          </Button>
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="outline" size="sm" className="gap-1">
