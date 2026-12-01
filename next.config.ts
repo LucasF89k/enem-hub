@@ -10,13 +10,21 @@ const nextConfig: NextConfig = {
     ],
   },
 
+  // Slides da banca, servidos de public/apresentacao.html
+  async rewrites() {
+    return [{ source: "/apresentacao", destination: "/apresentacao.html" }]
+  },
+
   async headers() {
     return [
       {
         source: "/(.*)",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "X-Frame-Options", value: "DENY" },
+          // SAMEORIGIN em vez de DENY: os slides da banca (/apresentacao) mostram o
+          // app ao vivo num iframe do próprio domínio. Outros sites continuam sem
+          // poder embutir o app.
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "X-XSS-Protection", value: "1; mode=block" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           {
