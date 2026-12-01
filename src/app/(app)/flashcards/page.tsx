@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import { db } from "@/lib/db"
+import { contarRevisoesPendentes } from "@/lib/flashcards-pendentes"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -29,9 +30,7 @@ export default async function FlashcardsPage() {
   const deckStats = await Promise.all(
     decks.map(async (deck) => {
       const [due, newCount] = await Promise.all([
-        db.flashcardReview.count({
-          where: { userId, nextReview: { lte: now }, flashcard: { deckId: deck.id } },
-        }),
+        contarRevisoesPendentes(userId, { deckId: deck.id }, now),
         db.flashcard.count({
           where: { deckId: deck.id, reviews: { none: { userId } } },
         }),
@@ -98,7 +97,8 @@ export default async function FlashcardsPage() {
     discipline: t.discipline?.name ?? "Outros",
   }))
 
-  const totalDue = deckStats.reduce((sum, d) => sum + d.due, 0)
+  // Mesma contagem do Dashboard (não a soma dos decks próprios).
+  const totalDue = await contarRevisoesPendentes(userId, undefined, now)
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-6 space-y-8">

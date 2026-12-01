@@ -8,6 +8,7 @@ import Link from "next/link"
 
 import { detectTrail, getTrailConfig } from "@/lib/trail"
 import { effectiveStreak } from "@/lib/xp"
+import { contarRevisoesPendentes } from "@/lib/flashcards-pendentes"
 import { StudyScoreGauge } from "@/components/dashboard/StudyScoreGauge"
 import { MetricPill } from "@/components/dashboard/MetricPill"
 import { StudyNudgeCard } from "@/components/dashboard/StudyNudgeCard"
@@ -45,9 +46,7 @@ export default async function DashboardPage() {
       where: { userId, date: { gte: todayStart, lt: tomorrowStart } },
       _sum: { duration: true },
     }),
-    db.flashcardReview.count({
-      where: { userId, nextReview: { lte: new Date() } },
-    }),
+    contarRevisoesPendentes(userId),
     db.subscription.findUnique({
       where: { userId },
       select: { plano: true, status: true, periodoFim: true },

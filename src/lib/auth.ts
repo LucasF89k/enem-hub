@@ -3,6 +3,11 @@ import { PrismaAdapter } from "@auth/prisma-adapter"
 import Credentials from "next-auth/providers/credentials"
 import bcrypt from "bcryptjs"
 import { db } from "./db"
+import { rateLimit } from "./rate-limit"
+
+// Hash de uma senha aleatória descartada; serve só para igualar o tempo do
+// login quando o e-mail não existe.
+const HASH_FALSO = "$2b$10$zc1Mx3zdfVo72dvns1Ol9.eeDUAMADNMzYAEeDx.M4BKzbNwK8TGa"
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: PrismaAdapter(db),
@@ -19,19 +24,29 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) return null
 
-        const user = await db.user.findUnique({
-          where: { email: credentials.email as string },
+        const email = String(credentials.email).trim().toLowerCase()
+
+        // O limite da action de login não cobre quem chama direto a rota do
+        // NextAuth (/api/auth/callback/credentials). Este, por conta, vale
+        // para qualquer caminho: no máximo 10 tentativas por conta a cada 15 min.
+        const limite = await rateLimit("login-conta", email, 10, 15 * 60 * 1000)
+        if (!limite.allowed) return null
+
+        // Busca sem diferenciar maiúsculas: contas antigas podem ter sido
+        // gravadas com o e-mail do jeito que foi digitado.
+        const user = await db.user.findFirst({
+          where: { email: { equals: email, mode: "insensitive" } },
           select: { id: true, email: true, name: true, image: true, password: true },
         })
 
-        if (!user?.password) return null
-
+        // Roda o bcrypt mesmo sem usuário, para o tempo de resposta não
+        // revelar quais e-mails têm conta.
         const passwordMatch = await bcrypt.compare(
-          credentials.password as string,
-          user.password
+          String(credentials.password),
+          user?.password ?? HASH_FALSO,
         )
 
-        if (!passwordMatch) return null
+        if (!user?.password || !passwordMatch) return null
 
         // NÃO retornar image aqui: a foto é um data URL base64 e iria pro cookie
         // de sessão (JWT), estourando o header (erro 494 REQUEST_HEADER_TOO_LARGE).

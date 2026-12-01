@@ -17,18 +17,15 @@ let cacheTimestamp = 0
 let cacheValor: Omit<InfoPlano, "carregando"> | null = null
 
 export function usePlano(): InfoPlano {
-  const [info, setInfo] = useState<Omit<InfoPlano, "carregando">>({
-    plano: PlanoTipo.FREE,
-    pro: false,
-    periodoFim: null,
-  })
+  const [info, setInfo] = useState<Omit<InfoPlano, "carregando">>(() =>
+    cacheValor && Date.now() - cacheTimestamp < CACHE_MS
+      ? cacheValor
+      : { plano: PlanoTipo.FREE, pro: false, periodoFim: null },
+  )
   const [carregando, startTransition] = useTransition()
 
   useEffect(() => {
-    if (cacheValor && Date.now() - cacheTimestamp < CACHE_MS) {
-      setInfo(cacheValor)
-      return
-    }
+    if (cacheValor && Date.now() - cacheTimestamp < CACHE_MS) return
 
     startTransition(async () => {
       const resultado = await getPlanoAtual()

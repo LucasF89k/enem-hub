@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import { db } from "@/lib/db"
+import { effectiveStreak } from "@/lib/xp"
 import { startOfDay, subDays, startOfWeek } from "date-fns"
 import { format } from "date-fns"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -33,7 +34,7 @@ export default async function AnalyticsPage() {
     await Promise.all([
       db.userProfile.findUnique({
         where: { userId },
-        select: { streak: true, totalXP: true },
+        select: { streak: true, totalXP: true, lastStudyDate: true },
       }),
       db.studySession.aggregate({
         where: { userId, date: { gte: today } },
@@ -174,7 +175,7 @@ export default async function AnalyticsPage() {
         <Card>
           <CardContent className="pt-4 pb-4 flex flex-col items-center gap-1">
             <Flame className="h-5 w-5 text-orange-500" />
-            <p className="text-2xl font-bold">{profile?.streak ?? 0}</p>
+            <p className="text-2xl font-bold">{effectiveStreak(profile?.streak ?? 0, profile?.lastStudyDate ?? null)}</p>
             <p className="text-xs text-muted-foreground">Dias de streak</p>
           </CardContent>
         </Card>

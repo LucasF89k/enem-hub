@@ -26,30 +26,63 @@ export const PRECOS = {
 
 export type PlanoId = keyof typeof ABACATE_PRODUTOS
 
-// Verifica assinatura do webhook usando HMAC-SHA256
+// Chave pública fixa da AbacatePay (a mesma para todas as contas), usada na
+// assinatura HMAC do header X-Webhook-Signature. Fonte:
+// https://docs.abacatepay.com/pages/notificacoes/seguranca
+const ABACATEPAY_PUBLIC_KEY =
+  "t9dXRhHHo3yDEj5pVDYz0frf7q6bMKyMRmxxCPIPp3RCplBfXRxqlC6ZpiWmOqj4L63qEaeUOtrCI8P0VMUgo6iIga2ri9ogaHFs0WIIywSMg0q7RmBfybe1E5XJcfC4IW3alNqym0tXoAKkzvfEjZxV6bE0oG2zJrNNYmUCKZyV0KZ3JS8Votf9EAWWYdiDkMkpbMdPggfh1EqHlVkMiTady6jOR3hyzGEHrIz2Ret0xHKMbiqkr9HS1JhNHDX9"
+
+/** Compara duas strings em tempo constante (false se o tamanho difere). */
+async function iguaisSeguro(a: string, b: string): Promise<boolean> {
+  const { timingSafeEqual } = await import("crypto")
+  const A = Buffer.from(a)
+  const B = Buffer.from(b)
+  return A.length === B.length && timingSafeEqual(A, B)
+}
+
+/**
+ * Verifica um webhook da AbacatePay (API v2). São duas checagens, as duas
+ * obrigatórias:
+ *  1. Secret: o valor cadastrado no painel chega no header X-Webhook-Secret
+ *     (ou na query ?webhookSecret=) e tem que bater com ABACATEPAY_WEBHOOK_SECRET.
+ *  2. Assinatura: X-Webhook-Signature = HMAC-SHA256 do corpo cru, em base64,
+ *     com a chave pública da AbacatePay (não com o secret).
+ */
 export async function verificarWebhookAbacate(
   req: Request,
 ): Promise<{ valido: boolean; payload: unknown }> {
-  const assinatura = req.headers.get("x-webhook-signature")
   const segredo = process.env.ABACATEPAY_WEBHOOK_SECRET
+  const secretRecebido =
+    req.headers.get("x-webhook-secret") ??
+    new URL(req.url).searchParams.get("webhookSecret") ??
+    ""
+  const assinatura = req.headers.get("x-webhook-signature") ?? ""
 
   const rawBody = await req.text()
 
-  if (!segredo || !assinatura) {
+  const parse = (): unknown => {
+    try {
+      return JSON.parse(rawBody)
+    } catch {
+      return null
+    }
+  }
+
+  if (!segredo) {
     // Em dev sem segredo configurado, aceita mesmo assim
     if (process.env.NODE_ENV === "development") {
-      return { valido: true, payload: JSON.parse(rawBody) }
+      return { valido: true, payload: parse() }
     }
     return { valido: false, payload: null }
   }
 
-  const { createHmac, timingSafeEqual } = await import("crypto")
-  const esperado = createHmac("sha256", segredo).update(rawBody).digest("hex")
+  if (!secretRecebido || !assinatura) return { valido: false, payload: null }
+  if (!(await iguaisSeguro(secretRecebido, segredo))) return { valido: false, payload: null }
 
-  const valido = timingSafeEqual(
-    Buffer.from(assinatura, "hex"),
-    Buffer.from(esperado, "hex"),
-  )
+  const { createHmac } = await import("crypto")
+  const esperado = createHmac("sha256", ABACATEPAY_PUBLIC_KEY).update(rawBody).digest("base64")
+  if (!(await iguaisSeguro(assinatura, esperado))) return { valido: false, payload: null }
 
-  return { valido, payload: valido ? JSON.parse(rawBody) : null }
+  const payload = parse()
+  return { valido: payload !== null, payload }
 }
