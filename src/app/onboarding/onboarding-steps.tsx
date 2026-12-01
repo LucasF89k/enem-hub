@@ -580,7 +580,7 @@ export function OnboardingSteps({ defaultName }: OnboardingStepsProps) {
       </div>
 
       {/* Step indicator */}
-      <div className="flex items-center justify-between px-4 pt-3 pb-1">
+      <div className="flex items-center justify-between px-[max(1rem,calc((100%-32rem)/2+1rem))] pt-3 pb-1">
         <span className="text-xs font-medium text-foreground">
           Passo {step + 1} de {TOTAL_STEPS}
         </span>
@@ -631,7 +631,7 @@ export function OnboardingSteps({ defaultName }: OnboardingStepsProps) {
       </div>
 
       {/* Navigation footer */}
-      <div className="shrink-0 px-4 pb-8 pt-2 flex items-center gap-3 bg-background/80 backdrop-blur-sm border-t border-border">
+      <div className="shrink-0 px-[max(1rem,calc((100%-32rem)/2+1rem))] pb-8 pt-2 flex items-center gap-3 bg-background/80 backdrop-blur-sm border-t border-border">
         {step > 0 ? (
           <Button
             variant="outline"
