@@ -113,9 +113,9 @@ export function Header({ actions, className, user }: HeaderProps) {
         <Link
           href="/conquistas"
           aria-label="Ver minhas conquistas"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-primary"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-foreground/[0.06] text-foreground shadow-hairline transition-colors duration-200 ease-soft hover:bg-foreground/[0.1]"
         >
-          <Trophy className="h-4 w-4" />
+          <Trophy className="h-[18px] w-[18px]" />
         </Link>
       )}
 
