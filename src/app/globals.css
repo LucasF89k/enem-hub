@@ -334,3 +334,40 @@
 @media (prefers-reduced-motion: reduce) {
   .metal::after { transition: none; }
 }
+
+/* ── Rolagem horizontal com fade ──────────────────────────────
+   Para fileiras roláveis (chips de filtro, tabs): some a barra e
+   esmaece a borda direita (e a esquerda, se já rolou) para indicar
+   que há mais conteúdo. Uso: className="scroll-fade-x" */
+.scroll-fade-x {
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+  padding-right: 32px;
+}
+.scroll-fade-x::-webkit-scrollbar { display: none; }
+.scroll-fade-x[data-scrolled="true"] {
+  mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 40px), transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 40px), transparent);
+}
+
+/* ── Scrim do header sobre foto/hero ──────────────────────────
+   Blur progressivo + escurecimento atrás do header transparente:
+   forte no topo, some antes do conteúdo, sem linha dura. */
+.header-scrim {
+  isolation: isolate;
+}
+.header-scrim::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -28px 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--background) 72%, transparent), color-mix(in srgb, var(--background) 30%, transparent) 60%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent);
+}

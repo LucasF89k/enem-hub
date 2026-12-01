@@ -69,7 +69,7 @@ export function Header({ actions, className, user }: HeaderProps) {
       className={cn(
         "flex items-center h-12 px-4 gap-3 sticky top-0 z-40 shrink-0 transition-colors",
         transparentHeader
-          ? "border-b border-transparent bg-transparent"
+          ? "header-scrim border-b border-transparent bg-transparent"
           : "border-b border-border bg-background/80 backdrop-blur-sm",
         className
       )}

@@ -3,7 +3,7 @@ import { redirect } from "next/navigation"
 import { db } from "@/lib/db"
 import { contarRevisoesPendentes } from "@/lib/flashcards-pendentes"
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { ArrowRight, Brain } from "lucide-react"
@@ -117,10 +117,10 @@ export default async function FlashcardsPage() {
         {totalDue > 0 && (
           <Link
             href="/flashcards/review"
-            className="mt-5 flex items-center gap-2 rounded-full bg-primary px-8 py-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+            className={buttonVariants({ size: "lg", className: "mt-5" })}
           >
             Revisar tudo agora
-            <ArrowRight className="h-3.5 w-3.5" />
+            <ArrowRight />
           </Link>
         )}
       </div>

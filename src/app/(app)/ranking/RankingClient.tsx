@@ -322,17 +322,19 @@ function LeagueTab({ league, myId }: { league: LeagueData | null; myId: string }
 function CopyCode({ code }: { code: string }) {
   const [copied, setCopied] = useState(false)
   return (
-    <button
+    <Button
+      variant="outline"
+      size="sm"
       onClick={() => {
         navigator.clipboard.writeText(code)
         setCopied(true)
         setTimeout(() => setCopied(false), 1500)
       }}
-      className="inline-flex items-center gap-1.5 rounded-lg border bg-muted/40 px-2.5 py-1 font-mono text-sm font-semibold tracking-widest hover:bg-muted"
+      className="font-mono tracking-widest"
     >
       {code}
-      {copied ? <Check className="h-3.5 w-3.5 text-accent" /> : <Copy className="h-3.5 w-3.5 text-muted-foreground" />}
-    </button>
+      {copied ? <Check className="text-accent" /> : <Copy className="text-muted-foreground" />}
+    </Button>
   )
 }
 

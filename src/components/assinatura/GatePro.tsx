@@ -1,7 +1,8 @@
 "use client"
 
 import Link from "next/link"
-import { Crown, Lock } from "lucide-react"
+import { Crown } from "lucide-react"
+import { buttonVariants } from "@/components/ui/button"
 
 interface Props {
   /** Título curto do recurso bloqueado (ex: "Mentor IA ilimitado") */
@@ -33,9 +34,9 @@ export function GatePro({ recurso, descricao, overlay = false, children }: Props
       </div>
       <Link
         href="/assine"
-        className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+        className={buttonVariants()}
       >
-        <Crown className="h-3.5 w-3.5" />
+        <Crown />
         Ver planos Pro
       </Link>
     </div>

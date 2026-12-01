@@ -55,14 +55,14 @@ function shuffleArr<T>(arr: T[]): T[] {
 function ManutencaoNotice({ count }: { count: number }) {
   if (count <= 0) return null
   return (
-    <div className="flex items-center gap-2.5 rounded-xl border border-dashed border-border bg-muted/30 px-3.5 py-2.5 text-xs text-muted-foreground">
-      <Wrench className="h-4 w-4 shrink-0" />
+    <p className="flex items-start gap-1.5 text-[11px] leading-snug text-muted-foreground">
+      <Wrench className="mt-px h-3 w-3 shrink-0" />
       <span>
         {count === 1
           ? "1 questão deste tópico está em manutenção (aguardando material) e não aparece aqui."
           : `${count} questões deste tópico estão em manutenção (aguardando material) e não aparecem aqui.`}
       </span>
-    </div>
+    </p>
   )
 }
 
@@ -83,7 +83,7 @@ function FilterBar({
       key={f}
       onClick={() => onChangeFilter(f)}
       className={cn(
-        "shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs transition-colors",
+        "shrink-0 whitespace-nowrap rounded-full border px-3 py-2 text-xs transition-colors",
         filter === f ? "border-primary bg-primary/10 font-semibold text-primary" : "bg-background hover:bg-muted",
       )}
     >
@@ -91,7 +91,10 @@ function FilterBar({
     </button>
   )
   return (
-    <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+    <div
+      className="scroll-fade-x flex gap-2 pb-1"
+      onScroll={(e) => { e.currentTarget.dataset.scrolled = String(e.currentTarget.scrollLeft > 0) }}
+    >
       {chip("all", "Todas")}
       {chip("shuffle", "Misturar")}
       {counts.easy > 0 && chip("EASY", "Fáceis", ` ${counts.easy}`)}
@@ -286,7 +289,7 @@ export function TopicQuestionsInline({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <StreakFlameOverlay
         open={flame !== null}
         onClose={() => setFlame(null)}
@@ -294,15 +297,17 @@ export function TopicQuestionsInline({
         streak={flame?.streak ?? 0}
       />
 
-      <ManutencaoNotice count={pendingQuestionsCount} />
       <FilterBar filter={filter} counts={counts} onChangeFilter={changeFilter} />
 
-      {/* Progresso */}
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-muted-foreground">
-          Questão {index + 1} de {active.length}
+      {/* Progresso: contador em cima, XP embaixo */}
+      <div className="flex items-center justify-between gap-2">
+        <span className="min-w-0">
+          <span className="block text-xs font-medium text-foreground">
+            Questão {index + 1} de {active.length}
+          </span>
+          <span className="block text-[11px] text-muted-foreground">+10 XP por acerto, +2 por tentativa</span>
         </span>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           {answeredCount > 0 && (
             <span className="text-xs text-muted-foreground">
               {correctCount}/{answeredCount} certas
@@ -424,6 +429,11 @@ export function TopicQuestionsInline({
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Aviso de manutenção no rodapé, fora do caminho da questão */}
+      <div className="border-t border-border pt-3">
+        <ManutencaoNotice count={pendingQuestionsCount} />
+      </div>
     </div>
   )
 }

@@ -3,7 +3,6 @@ import { redirect, notFound } from "next/navigation"
 import { db } from "@/lib/db"
 import { getTopicosEstudados } from "@/lib/progresso"
 import Link from "next/link"
-import { Badge } from "@/components/ui/badge"
 import { ChevronRight, CheckCircle2, Star, Flame } from "lucide-react"
 
 export async function generateMetadata({
@@ -75,7 +74,7 @@ export default async function DisciplinePage({
             <Link
               key={topic.slug}
               href={`/study/${areaSlug}/${disciplineSlug}/${topic.slug}`}
-              className="flex items-center gap-3 rounded-xl border bg-card px-4 py-3 transition-all hover:shadow-sm hover:border-border/80 group"
+              className="group flex items-center gap-3 rounded-xl bg-card px-4 py-3 shadow-hairline transition-colors duration-200 ease-soft hover:bg-foreground/[0.04]"
             >
               {/* Check indicator */}
               <CheckCircle2
@@ -85,35 +84,29 @@ export default async function DisciplinePage({
                 ].join(" ")}
               />
 
-              {/* Topic name + description */}
+              {/* Nome com a largura toda; meta empilhada embaixo */}
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium leading-tight">{topic.name}</p>
+                <p className="text-sm font-medium leading-snug text-pretty">{topic.name}</p>
                 {topic.description && (
                   <p className="text-xs text-muted-foreground truncate mt-0.5">
                     {topic.description}
                   </p>
                 )}
-              </div>
-
-              {/* Badges */}
-              <div className="flex items-center gap-1.5 shrink-0">
-                {topic.importance >= 4 && (
-                  <Badge
-                    variant="outline"
-                    className="text-[10px] px-1.5 py-0 border-border bg-foreground/[0.06] text-foreground gap-0.5"
-                  >
-                    <Star className="h-2.5 w-2.5 fill-current" />
-                    {topic.importance === 5 ? "Alta" : "Média-alta"}
-                  </Badge>
-                )}
-                {topic.frequency === 5 && (
-                  <Badge
-                    variant="outline"
-                    className="text-[10px] px-1.5 py-0 border-border bg-foreground/[0.06] text-foreground gap-0.5"
-                  >
-                    <Flame className="h-2.5 w-2.5" />
-                    Muito cobrado
-                  </Badge>
+                {(topic.importance >= 4 || topic.frequency === 5) && (
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+                    {topic.importance >= 4 && (
+                      <span className="inline-flex items-center gap-1">
+                        <Star className="h-3 w-3 fill-current" />
+                        Importância {topic.importance === 5 ? "alta" : "média-alta"}
+                      </span>
+                    )}
+                    {topic.frequency === 5 && (
+                      <span className="inline-flex items-center gap-1 text-foreground">
+                        <Flame className="h-3 w-3" />
+                        Muito cobrado
+                      </span>
+                    )}
+                  </div>
                 )}
               </div>
 

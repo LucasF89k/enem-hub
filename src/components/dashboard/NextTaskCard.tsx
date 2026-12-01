@@ -1,4 +1,6 @@
 import Link from "next/link"
+import { buttonVariants } from "@/components/ui/button"
+import { ArrowRight } from "lucide-react"
 
 export interface NextTask {
   title: string
@@ -21,9 +23,10 @@ export function NextTaskCard({ task }: { task: NextTask | null }) {
         </p>
         <Link
           href="/planner"
-          className="rounded-full bg-primary px-10 py-3.5 text-sm font-medium text-primary-foreground"
+          className={buttonVariants({ size: "lg" })}
         >
           Gerar seu plano
+          <ArrowRight />
         </Link>
       </div>
     )

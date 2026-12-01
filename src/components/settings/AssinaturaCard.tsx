@@ -1,10 +1,11 @@
 "use client"
 
-import { Crown, Zap, ExternalLink } from "lucide-react"
+import { Crown, Zap } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { usePlano } from "@/hooks/use-plano"
 import { PlanoTipo } from "@prisma/client"
 import Link from "next/link"
+import { buttonVariants } from "@/components/ui/button"
 import { BotaoCancelar } from "@/components/assinatura/BotaoCancelar"
 
 export function AssinaturaCard() {
@@ -59,9 +60,9 @@ export function AssinaturaCard() {
             </p>
             <Link
               href="/assine"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
+              className={buttonVariants()}
             >
-              <Zap className="h-3.5 w-3.5" />
+              <Zap />
               Ver planos Pro
             </Link>
           </>
