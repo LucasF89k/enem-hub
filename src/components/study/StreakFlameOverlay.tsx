@@ -71,7 +71,7 @@ export function StreakFlameOverlay({ open, onClose, streakIncreased, streak, xp 
                 <motion.span
                   key={i}
                   aria-hidden
-                  className="absolute h-1.5 w-1.5 rounded-full bg-warning"
+                  className="absolute h-1.5 w-1.5 rounded-full bg-primary"
                   initial={{ x: 0, y: 10, opacity: 0, scale: 1 }}
                   animate={{
                     x: Math.cos(angle) * dist,
@@ -109,7 +109,7 @@ export function StreakFlameOverlay({ open, onClose, streakIncreased, streak, xp 
             >
               {streakIncreased ? (
                 <>
-                  <p className="text-3xl font-extrabold tracking-tight text-warning">{streak}</p>
+                  <p className="text-3xl font-extrabold tracking-tight text-primary">{streak}</p>
                   <p className="text-sm font-medium text-foreground">
                     {streak === 1 ? "dia de sequência!" : "dias seguidos!"}
                   </p>
@@ -117,7 +117,7 @@ export function StreakFlameOverlay({ open, onClose, streakIncreased, streak, xp 
               ) : (
                 <>
                   <p className="text-xl font-bold text-foreground">Resposta certa!</p>
-                  <p className="text-sm font-medium text-warning">+{xp} XP</p>
+                  <p className="text-sm font-medium text-primary">+{xp} XP</p>
                 </>
               )}
             </motion.div>

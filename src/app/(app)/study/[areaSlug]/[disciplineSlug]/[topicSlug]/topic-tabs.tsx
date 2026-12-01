@@ -34,7 +34,7 @@ const markdownComponents: Components = {
       return (
         <Link
           href={h}
-          className="font-medium text-blue-600 decoration-blue-400/50 underline-offset-2 hover:underline dark:text-blue-400"
+          className="font-medium text-primary decoration-primary/50 underline-offset-2 hover:underline"
         >
           {children}
         </Link>
@@ -45,7 +45,7 @@ const markdownComponents: Components = {
         href={h}
         target="_blank"
         rel="noopener noreferrer"
-        className="text-blue-600 hover:underline dark:text-blue-400"
+        className="text-primary hover:underline"
       >
         {children}
       </a>
@@ -175,7 +175,7 @@ export function TopicTabs({ topicId, topicName, content, flashcards, questions, 
                 <ul className="space-y-2">
                   {content.tips.map((tip, i) => (
                     <li key={i} className="flex items-start gap-2 text-sm">
-                      <Lightbulb className="h-3.5 w-3.5 mt-0.5 shrink-0 text-yellow-500" />
+                      <Lightbulb className="h-3.5 w-3.5 mt-0.5 shrink-0 text-primary" />
                       {tip}
                     </li>
                   ))}

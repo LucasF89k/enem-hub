@@ -162,7 +162,7 @@ export default async function TopicPage({
           {topic.importance >= 4 && (
             <Badge
               variant="outline"
-              className="text-xs border-yellow-500/30 bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 gap-1"
+              className="text-xs border-border bg-foreground/[0.06] text-foreground gap-1"
             >
               <Star className="h-3 w-3 fill-current" />
               {topic.importance === 5 ? "Alta importância" : "Importância média-alta"}
@@ -171,7 +171,7 @@ export default async function TopicPage({
           {topic.frequency === 5 && (
             <Badge
               variant="outline"
-              className="text-xs border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-400 gap-1"
+              className="text-xs border-border bg-foreground/[0.06] text-foreground gap-1"
             >
               <Flame className="h-3 w-3" />
               Muito cobrado no ENEM

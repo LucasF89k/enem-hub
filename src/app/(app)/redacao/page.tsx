@@ -14,7 +14,7 @@ export const metadata = { title: "Redações" }
 
 function ScoreBadge({ score }: { score: number | null }) {
   if (score === null) return <span className="text-xs text-muted-foreground italic">Não avaliada</span>
-  const color = score >= 800 ? "text-green-500" : score >= 600 ? "text-yellow-500" : "text-red-500"
+  const color = score >= 800 ? "text-green-500" : score >= 600 ? "text-muted-foreground" : "text-red-500"
   return <span className={cn("text-sm font-bold", color)}>{score}/1000</span>
 }
 
@@ -89,7 +89,7 @@ export default async function RedacaoPage() {
                     <ScoreBadge score={e.totalScore} />
                     {e.comp1Score !== null && (
                       <div className="flex justify-end mt-1">
-                        <Star className="h-3 w-3 text-yellow-500 fill-yellow-500" />
+                        <Star className="h-3 w-3 text-foreground fill-foreground" />
                       </div>
                     )}
                   </div>

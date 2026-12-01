@@ -14,11 +14,11 @@ export const LEAGUE_META: Record<
   LeagueTier,
   { label: string; color: string; ring: string; icon: string }
 > = {
-  INICIANTE: { label: "Iniciante", color: "text-zinc-400", ring: "ring-zinc-400/40", icon: "BookOpen" },
-  VESTIBULANDO: { label: "Vestibulando", color: "text-sky-400", ring: "ring-sky-400/40", icon: "PencilRuler" },
-  APROVADO: { label: "Aprovado", color: "text-emerald-400", ring: "ring-emerald-400/40", icon: "GraduationCap" },
-  MEDALHISTA: { label: "Medalhista", color: "text-amber-400", ring: "ring-amber-400/40", icon: "Medal" },
-  ELITE: { label: "Elite", color: "text-fuchsia-400", ring: "ring-fuchsia-400/40", icon: "Crown" },
+  INICIANTE: { label: "Iniciante", color: "text-muted-foreground", ring: "ring-border", icon: "BookOpen" },
+  VESTIBULANDO: { label: "Vestibulando", color: "text-muted-foreground", ring: "ring-border", icon: "PencilRuler" },
+  APROVADO: { label: "Aprovado", color: "text-foreground", ring: "ring-border", icon: "GraduationCap" },
+  MEDALHISTA: { label: "Medalhista", color: "text-foreground", ring: "ring-border", icon: "Medal" },
+  ELITE: { label: "Elite", color: "text-foreground", ring: "ring-primary/40", icon: "Crown" },
 }
 
 /** Quantos por sala, quantos sobem, quantos descem. */

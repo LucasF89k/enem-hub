@@ -27,7 +27,7 @@ export function BotaoAssinar({
       ? "bg-emerald-500 hover:bg-emerald-400 text-white"
       : variant === "purple"
         ? "bg-[#6b21a8] hover:bg-[#7c3aed] text-white"
-        : "bg-amber-500 hover:bg-amber-400 text-black"
+        : "bg-primary hover:bg-primary/90 text-primary-foreground"
 
   function handleClick() {
     setErro(null)

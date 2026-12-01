@@ -100,7 +100,7 @@ export default async function DisciplinePage({
                 {topic.importance >= 4 && (
                   <Badge
                     variant="outline"
-                    className="text-[10px] px-1.5 py-0 border-yellow-500/30 bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 gap-0.5"
+                    className="text-[10px] px-1.5 py-0 border-border bg-foreground/[0.06] text-foreground gap-0.5"
                   >
                     <Star className="h-2.5 w-2.5 fill-current" />
                     {topic.importance === 5 ? "Alta" : "Média-alta"}
@@ -109,7 +109,7 @@ export default async function DisciplinePage({
                 {topic.frequency === 5 && (
                   <Badge
                     variant="outline"
-                    className="text-[10px] px-1.5 py-0 border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400 gap-0.5"
+                    className="text-[10px] px-1.5 py-0 border-border bg-foreground/[0.06] text-foreground gap-0.5"
                   >
                     <Flame className="h-2.5 w-2.5" />
                     Muito cobrado

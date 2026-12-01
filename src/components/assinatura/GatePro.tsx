@@ -21,9 +21,9 @@ interface Props {
  */
 export function GatePro({ recurso, descricao, overlay = false, children }: Props) {
   const cta = (
-    <div className="flex flex-col items-center gap-3 rounded-2xl border border-amber-500/30 bg-amber-950/30 p-6 text-center">
-      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/20">
-        <Crown className="h-5 w-5 text-amber-400" />
+    <div className="flex flex-col items-center gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-6 text-center">
+      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20">
+        <Crown className="h-5 w-5 text-primary" />
       </div>
       <div>
         <p className="font-semibold text-zinc-100">{recurso}</p>
@@ -33,7 +33,7 @@ export function GatePro({ recurso, descricao, overlay = false, children }: Props
       </div>
       <Link
         href="/assine"
-        className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-5 py-2 text-sm font-semibold text-black transition-colors hover:bg-amber-400"
+        className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
       >
         <Crown className="h-3.5 w-3.5" />
         Ver planos Pro
@@ -59,7 +59,7 @@ export function GatePro({ recurso, descricao, overlay = false, children }: Props
 export function BadgePro({ className = "" }: { className?: string }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-2 py-0.5 text-xs font-medium text-amber-400 ring-1 ring-amber-500/30 ${className}`}
+      className={`inline-flex items-center gap-1 rounded-full bg-primary/20 px-2 py-0.5 text-xs font-medium text-primary ring-1 ring-primary/30 ${className}`}
     >
       <Crown className="h-3 w-3" />
       Pro

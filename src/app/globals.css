@@ -33,11 +33,23 @@
   --radius-xl: calc(var(--radius) + 4px);
   --font-sans: var(--font-inter);
   --font-mono: var(--font-jetbrains-mono);
+
+  /* Profundidade (genui-design): hairline + sombra difusa, nunca sombra dura.
+     Uso: shadow-hairline, shadow-card, shadow-float, shadow-cta */
+  --shadow-hairline: inset 0 0 0 1px hsl(0 0% 100% / 0.08);
+  --shadow-card: inset 0 0 0 1px hsl(0 0% 100% / 0.08), inset 0 1px 0 hsl(0 0% 100% / 0.05), 0 24px 48px -28px hsl(0 0% 0% / 0.8);
+  --shadow-float: inset 0 0 0 1px hsl(0 0% 100% / 0.1), 0 16px 40px -12px hsl(0 0% 0% / 0.6);
+  --shadow-cta: inset 0 1px 0 hsl(0 0% 100% / 0.3), 0 12px 28px -12px color-mix(in srgb, var(--primary) 70%, transparent);
+
+  /* Movimento: ease-out sem overshoot (sem bounce). Uso: ease-soft */
+  --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 /* ── Tokens base (compartilhados) ────────────────────────── */
 :root {
   --radius: 0.5rem;
+  /* Gradiente leve do botão primário, mesmo matiz do acento */
+  --btn-gradient: linear-gradient(180deg, color-mix(in srgb, var(--primary) 82%, white), var(--primary));
 }
 
 /* ── Tema único: dark fixo ───────────────────────────────── */
@@ -74,10 +86,10 @@
   --warning-foreground: hsl(220 26% 6%);
 
   --gauge-track: hsl(0 0% 100% / 0.08);
-  --gauge-from: hsl(206 70% 63%);
+  --gauge-from: hsl(163 45% 38%);
   --gauge-to: hsl(157 78% 74%);
   --glow-mint: hsl(157 78% 74%);
-  --glow-purple: hsl(252 47% 68%);
+  --glow-purple: hsl(163 60% 58%);
 }
 
 /* Alias .dark → mesmas vars (componentes que usam .dark: continuam funcionando) */
@@ -104,10 +116,10 @@
   --warning: hsl(36 91% 57%);
   --warning-foreground: hsl(220 26% 6%);
   --gauge-track: hsl(0 0% 100% / 0.08);
-  --gauge-from: hsl(206 70% 63%);
+  --gauge-from: hsl(163 45% 38%);
   --gauge-to: hsl(157 78% 74%);
   --glow-mint: hsl(157 78% 74%);
-  --glow-purple: hsl(252 47% 68%);
+  --glow-purple: hsl(163 60% 58%);
 }
 
 /* ── Base styles ─────────────────────────────────────────── */
@@ -125,6 +137,20 @@
   html {
     -webkit-tap-highlight-color: transparent;
   }
+
+  /* Sem linha órfã: títulos equilibrados, corpo sem palavra sozinha no fim */
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+  p, li, blockquote, figcaption {
+    text-wrap: pretty;
+  }
+
+  /* Ícones Lucide: traço 1.75 (1.5 some no fundo escuro, 2 pesa) */
+  svg.lucide {
+    stroke-width: 1.75;
+  }
+
 }
 
 /* ── "Opal look": profundidade, glass e glow (dark mode) ──── */

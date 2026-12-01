@@ -16,7 +16,7 @@ export function OfflineBanner() {
       aria-hidden={!isOffline}
       className={cn(
         "fixed top-0 inset-x-0 z-[100] flex items-center justify-center gap-2",
-        "bg-amber-500 text-amber-950 text-xs font-medium py-1.5 px-4",
+        "border-b border-border bg-card text-foreground text-xs font-medium py-1.5 px-4",
         "transition-transform duration-300",
         isOffline ? "translate-y-0" : "-translate-y-full"
       )}

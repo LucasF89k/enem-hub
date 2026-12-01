@@ -42,8 +42,8 @@ export async function MedicinaWidget({ userId }: { userId: string }) {
     <Card>
       <CardHeader className="pb-2">
         <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-red-500/10">
-            <Stethoscope className="h-3.5 w-3.5 text-red-500" />
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10">
+            <Stethoscope className="h-3.5 w-3.5 text-primary" />
           </div>
           <CardTitle className="text-sm font-semibold">Medicina: Notas de Corte</CardTitle>
           <Badge variant="secondary" className="ml-auto text-[10px]">2024</Badge>
@@ -75,7 +75,7 @@ export async function MedicinaWidget({ userId }: { userId: string }) {
                   </p>
                   <p className={cn(
                     "text-xl font-bold tabular-nums",
-                    gap <= 0 ? "text-green-500" : "text-amber-500"
+                    gap <= 0 ? "text-primary" : "text-muted-foreground"
                   )}>
                     {gap <= 0 ? "✓ Meta" : `−${gap}`}
                   </p>
@@ -95,7 +95,7 @@ export async function MedicinaWidget({ userId }: { userId: string }) {
           <div className="flex items-center gap-2 text-xs">
             {reachable.length > 0 ? (
               <>
-                <CheckCircle2 className="h-3.5 w-3.5 text-green-500 shrink-0" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-primary shrink-0" />
                 <span className="text-muted-foreground">
                   <span className="font-semibold text-foreground">{reachable.length}</span>{" "}
                   {reachable.length === 1 ? "faculdade alcançável" : "faculdades alcançáveis"} com sua nota atual
@@ -103,7 +103,7 @@ export async function MedicinaWidget({ userId }: { userId: string }) {
               </>
             ) : (
               <>
-                <AlertCircle className="h-3.5 w-3.5 text-amber-500 shrink-0" />
+                <AlertCircle className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                 <span className="text-muted-foreground">Nenhuma faculdade alcançável ainda, continue estudando!</span>
               </>
             )}
@@ -125,7 +125,7 @@ export async function MedicinaWidget({ userId }: { userId: string }) {
                 className={cn(
                   "flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs transition-colors",
                   isReachable
-                    ? "bg-green-500/8 border border-green-500/20"
+                    ? "bg-primary/[0.08] border border-primary/20"
                     : "bg-muted/30"
                 )}
               >
@@ -135,7 +135,7 @@ export async function MedicinaWidget({ userId }: { userId: string }) {
                 {diff !== null && (
                   <span className={cn(
                     "text-[10px] w-12 text-right shrink-0",
-                    isReachable ? "text-green-500" : "text-muted-foreground"
+                    isReachable ? "text-primary" : "text-muted-foreground"
                   )}>
                     {isReachable ? "✓" : `−${diff}`}
                   </span>

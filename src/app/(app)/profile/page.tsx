@@ -153,7 +153,7 @@ export default async function ProfilePage() {
         {/* 3 métricas com ícone "glow" */}
         <div className="relative z-10 mt-7 flex items-start justify-center gap-3">
           <MetricGlow icon={<Hourglass className="h-6 w-6" />} value={focusLabel} label="Horas de foco" tint="text-primary" />
-          <MetricGlow icon={<Flame className="h-6 w-6 fill-current" />} value={String(effectiveStreak(profile?.streak ?? 0, profile?.lastStudyDate ?? null))} label="Dias seguidos" tint="text-warning" />
+          <MetricGlow icon={<Flame className="h-6 w-6 fill-current" />} value={String(effectiveStreak(profile?.streak ?? 0, profile?.lastStudyDate ?? null))} label="Dias seguidos" tint="text-foreground" />
           <MetricGlow
             icon={<Globe2 className="h-6 w-6" />}
             value={rankPercent !== null ? `Top ${rankPercent}%` : "--"}
@@ -271,9 +271,9 @@ export default async function ProfilePage() {
               className="opal-glass-card flex items-center justify-between rounded-xl px-4 py-3 text-sm transition-colors hover:bg-muted/40"
             >
               <span className="flex items-center gap-2">
-                <Crown className="h-4 w-4 text-amber-400" />
+                <Crown className="h-4 w-4 text-primary" />
                 Assinatura
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-400 ring-1 ring-amber-500/30">
+                <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-bold uppercase text-primary ring-1 ring-primary/30">
                   Pro
                 </span>
               </span>
@@ -282,13 +282,13 @@ export default async function ProfilePage() {
           ) : (
             <Link
               href="/assine"
-              className="flex items-center justify-between rounded-xl bg-gradient-to-r from-violet-600/20 to-fuchsia-600/20 px-4 py-3 text-sm ring-1 ring-violet-500/30 transition-colors hover:from-violet-600/30 hover:to-fuchsia-600/30"
+              className="flex items-center justify-between rounded-xl bg-primary/10 px-4 py-3 text-sm ring-1 ring-primary/30 transition-colors hover:bg-primary/15"
             >
-              <span className="flex items-center gap-2 font-semibold text-violet-300">
-                <Crown className="h-4 w-4 text-amber-400" />
+              <span className="flex items-center gap-2 font-semibold text-foreground">
+                <Crown className="h-4 w-4 text-primary" />
                 Assine o Vion Pro
               </span>
-              <ChevronRight className="h-4 w-4 text-violet-400" />
+              <ChevronRight className="h-4 w-4 text-muted-foreground" />
             </Link>
           )}
           <LinkRow href="/profile/settings" label="Configurações" />

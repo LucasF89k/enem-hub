@@ -39,7 +39,7 @@ const AREA_ACCENT: Record<string, { border: string; iconBg: string; icon: string
   "ciencias-natureza": {
     border: "border-border",
     iconBg: "bg-foreground/[0.06]",
-    icon: "text-sky-400",
+    icon: "text-foreground",
     bar: "",
   },
   "ciencias-humanas": {
@@ -51,13 +51,13 @@ const AREA_ACCENT: Record<string, { border: string; iconBg: string; icon: string
   linguagens: {
     border: "border-border",
     iconBg: "bg-foreground/[0.06]",
-    icon: "text-violet-400",
+    icon: "text-foreground",
     bar: "",
   },
   matematica: {
     border: "border-border",
     iconBg: "bg-foreground/[0.06]",
-    icon: "text-amber-400",
+    icon: "text-foreground",
     bar: "",
   },
 }

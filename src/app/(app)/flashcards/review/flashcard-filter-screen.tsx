@@ -23,8 +23,8 @@ const OPTIONS: {
   { key: "revisar", label: "Revisão inteligente", desc: "Vencidos + não respondidos (recomendado)" },
   { key: "novos", label: "Não respondidos", desc: "Cards que você ainda não viu" },
   { key: "errei", label: "Marquei como Errei", desc: "Para reforçar o que você não lembrou", dot: "bg-red-500" },
-  { key: "dificil", label: "Marquei como Difícil", desc: "Acertou com esforço", dot: "bg-orange-500" },
-  { key: "bom", label: "Marquei como Bom", desc: "Acertou, mas ainda vale revisar", dot: "bg-blue-500" },
+  { key: "dificil", label: "Marquei como Difícil", desc: "Acertou com esforço", dot: "bg-foreground" },
+  { key: "bom", label: "Marquei como Bom", desc: "Acertou, mas ainda vale revisar", dot: "bg-muted-foreground" },
   { key: "facil", label: "Marquei como Fácil", desc: "Já domina", dot: "bg-green-500" },
   { key: "todos", label: "Todos os cards", desc: "Percorrer tudo, do zero" },
 ]
@@ -46,7 +46,7 @@ export function FlashcardFilterScreen({
         <h1 className="text-xl font-bold">{title ?? "O que você quer revisar?"}</h1>
         <p className="text-sm text-muted-foreground">Escolha um filtro para começar a sessão.</p>
         {emptyNote && (
-          <p className="text-sm text-orange-500">
+          <p className="text-sm text-foreground">
             Não há cards nesse filtro agora. Escolha outro abaixo.
           </p>
         )}
@@ -102,10 +102,10 @@ export function FlashcardFilterScreen({
             <span className="font-semibold text-red-500">Errei</span>: não lembrei da resposta (volta a aparecer logo).
           </li>
           <li>
-            <span className="font-semibold text-orange-500">Difícil</span>: acertei, mas com muito esforço.
+            <span className="font-semibold text-foreground">Difícil</span>: acertei, mas com muito esforço.
           </li>
           <li>
-            <span className="font-semibold text-blue-500">Bom</span>: acertei, <b>mas ainda acho útil revisar de novo</b>. Use quando acertar e quiser rever em breve mesmo assim.
+            <span className="font-semibold text-primary">Bom</span>: acertei, <b>mas ainda acho útil revisar de novo</b>. Use quando acertar e quiser rever em breve mesmo assim.
           </li>
           <li>
             <span className="font-semibold text-green-500">Fácil</span>: acertei sem dificuldade, já domino (espaça bastante).

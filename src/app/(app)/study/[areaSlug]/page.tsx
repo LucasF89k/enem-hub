@@ -57,17 +57,17 @@ const DISCIPLINE_ICON: Record<string, LucideIcon> = {
 }
 
 const AREA_HEADER: Record<string, string> = {
-  "ciencias-natureza": "from-green-600/20 to-transparent",
-  "ciencias-humanas":  "from-blue-600/20 to-transparent",
-  linguagens:          "from-purple-600/20 to-transparent",
-  matematica:          "from-orange-600/20 to-transparent",
+  "ciencias-natureza": "from-foreground/[0.04] to-transparent",
+  "ciencias-humanas":  "from-foreground/[0.04] to-transparent",
+  linguagens:          "from-foreground/[0.04] to-transparent",
+  matematica:          "from-foreground/[0.04] to-transparent",
 }
 
 const AREA_BADGE: Record<string, string> = {
-  "ciencias-natureza": "bg-green-500/10 text-green-700 border-green-500/20 dark:text-green-400",
-  "ciencias-humanas":  "bg-blue-500/10 text-blue-700 border-blue-500/20 dark:text-blue-400",
-  linguagens:          "bg-purple-500/10 text-purple-700 border-purple-500/20 dark:text-purple-400",
-  matematica:          "bg-orange-500/10 text-orange-700 border-orange-500/20 dark:text-orange-400",
+  "ciencias-natureza": "bg-foreground/[0.06] text-foreground border-border",
+  "ciencias-humanas":  "bg-foreground/[0.06] text-foreground border-border",
+  linguagens:          "bg-foreground/[0.06] text-foreground border-border",
+  matematica:          "bg-foreground/[0.06] text-foreground border-border",
 }
 
 export default async function AreaPage({ params }: { params: Promise<{ areaSlug: string }> }) {

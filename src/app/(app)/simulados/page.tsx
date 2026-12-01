@@ -5,7 +5,7 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Clock, FileText, Trophy, ChevronRight, BookOpen } from "lucide-react"
+import { Clock, FileText, Trophy, ArrowRight, ChevronRight, BookOpen } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 export const metadata = { title: "Simulados" }
@@ -18,10 +18,10 @@ const TYPE_LABEL: Record<string, string> = {
 }
 
 const TYPE_STYLE: Record<string, string> = {
-  FULL: "bg-purple-500/10 text-purple-700 dark:text-purple-400",
-  AREA: "bg-blue-500/10 text-blue-700 dark:text-blue-400",
-  DISCIPLINE: "bg-green-500/10 text-green-700 dark:text-green-400",
-  CUSTOM: "bg-orange-500/10 text-orange-700 dark:text-orange-400",
+  FULL: "bg-foreground/[0.06] text-foreground",
+  AREA: "bg-foreground/[0.06] text-foreground",
+  DISCIPLINE: "bg-foreground/[0.06] text-foreground",
+  CUSTOM: "bg-foreground/[0.06] text-foreground",
 }
 
 export default async function SimuladosPage() {
@@ -73,7 +73,10 @@ export default async function SimuladosPage() {
             </p>
           </div>
           <Button asChild variant="outline" size="sm">
-            <Link href="/study">Ir para o conteúdo</Link>
+            <Link href="/study">
+              Ir para o conteúdo
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           </Button>
         </div>
       )}
@@ -141,13 +144,13 @@ export default async function SimuladosPage() {
                   <Button asChild size="sm" className="shrink-0 gap-1" variant={inProgress ? "default" : "outline"}>
                     <Link href={`/simulados/${s.id}`}>
                       {inProgress ? "Continuar" : completed.length > 0 ? "Tentar novamente" : "Iniciar"}
-                      <ChevronRight className="h-3.5 w-3.5" />
+                      <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
                   </Button>
                 </div>
 
                 {inProgress && (
-                  <div className="mt-3 rounded-lg border border-yellow-500/30 bg-yellow-500/10 px-3 py-2 text-xs text-yellow-700 dark:text-yellow-400">
+                  <div className="mt-3 rounded-lg border border-border bg-foreground/[0.04] px-3 py-2 text-xs text-muted-foreground">
                     Tentativa em andamento, clique em Continuar para retomar
                   </div>
                 )}

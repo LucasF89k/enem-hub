@@ -118,8 +118,8 @@ function MaisMenu() {
                 onClick={() => setOpen(false)}
                 className="flex items-center gap-3 px-4 py-3 text-sm font-semibold transition-colors hover:bg-muted/40"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-500/15">
-                  <User className="h-4 w-4 text-blue-400" />
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/15">
+                  <User className="h-4 w-4 text-primary" />
                 </span>
                 Perfil
               </Link>
@@ -137,7 +137,7 @@ function MaisMenu() {
                 />
                 <span className="flex-1">Assinatura</span>
                 {pro && labelPlano && (
-                  <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-400 ring-1 ring-amber-500/30">
+                  <span className="rounded-full bg-primary/20 px-2 py-0.5 text-[10px] font-bold text-primary ring-1 ring-primary/30">
                     {labelPlano}
                   </span>
                 )}

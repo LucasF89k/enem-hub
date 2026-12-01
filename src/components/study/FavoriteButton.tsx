@@ -31,7 +31,7 @@ export function FavoriteButton({ type, itemId, isFavorited: initialFavorited }: 
       <Heart
         className={cn(
           "h-5 w-5 transition-colors",
-          initialFavorited ? "fill-red-500 text-red-500" : "text-muted-foreground"
+          initialFavorited ? "fill-destructive text-destructive" : "text-muted-foreground"
         )}
       />
     </Button>

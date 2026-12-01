@@ -7,10 +7,10 @@ import { Zap, ArrowRight } from "lucide-react"
 import Link from "next/link"
 
 const AREA_COLOR: Record<string, string> = {
-  "ciencias-natureza": "bg-green-500/10 text-green-600 border-green-500/20",
-  "ciencias-humanas": "bg-blue-500/10 text-blue-600 border-blue-500/20",
-  linguagens: "bg-purple-500/10 text-purple-600 border-purple-500/20",
-  matematica: "bg-orange-500/10 text-orange-600 border-orange-500/20",
+  "ciencias-natureza": "bg-foreground/[0.04] text-muted-foreground border-border",
+  "ciencias-humanas": "bg-foreground/[0.04] text-muted-foreground border-border",
+  linguagens: "bg-foreground/[0.04] text-muted-foreground border-border",
+  matematica: "bg-foreground/[0.04] text-muted-foreground border-border",
 }
 
 const IMPORTANCE_LABEL: Record<number, string> = {
@@ -68,7 +68,7 @@ export async function ProximaSessaoCard({ userId }: { userId: string }) {
     <Card>
       <CardHeader className="flex flex-row items-center justify-between pb-2">
         <CardTitle className="text-sm font-medium">Próxima sessão</CardTitle>
-        <Zap className="h-4 w-4 text-yellow-500" />
+        <Zap className="h-4 w-4 text-primary" />
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="space-y-1.5">

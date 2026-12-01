@@ -247,7 +247,7 @@ export function EssayEditor({
                 : remaining < 120_000
                   ? "text-red-500"
                   : remaining < 600_000
-                    ? "text-amber-500"
+                    ? "text-muted-foreground"
                     : "text-muted-foreground",
             )}
             title="Tempo de prova (2h)"
@@ -406,7 +406,7 @@ export function EssayEditor({
             <h3 className="font-semibold">Resultado da avaliação</h3>
             <span className={cn(
               "text-xl font-bold",
-              (scores.total ?? 0) >= 800 ? "text-green-500" : (scores.total ?? 0) >= 600 ? "text-yellow-500" : "text-red-500"
+              (scores.total ?? 0) >= 800 ? "text-green-500" : (scores.total ?? 0) >= 600 ? "text-muted-foreground" : "text-red-500"
             )}>
               {scores.total}/1000
             </span>

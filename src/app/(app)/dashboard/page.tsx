@@ -169,17 +169,17 @@ export default async function DashboardPage() {
       {!isPro && (
         <Link
           href="/assine"
-          className="opal-enter mt-8 flex items-center gap-3 rounded-2xl bg-gradient-to-r from-violet-600/20 to-fuchsia-600/20 px-4 py-4 ring-1 ring-violet-500/30 transition-all hover:from-violet-600/30 hover:to-fuchsia-600/30 active:scale-[0.98]"
+          className="opal-enter mt-8 flex items-center gap-3 rounded-2xl bg-card px-4 py-4 shadow-card transition-all hover:bg-foreground/[0.04] active:scale-[0.98]"
           style={{ animationDelay: "560ms" }}
         >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-600 shadow">
-            <Crown className="h-5 w-5 text-white" />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <Crown className="h-5 w-5" />
           </div>
           <div className="flex-1">
-            <p className="text-sm font-bold text-violet-200">Torne-se Vion Pro</p>
-            <p className="text-xs text-violet-400">Mentor ilimitado, sem anúncios e muito mais</p>
+            <p className="text-sm font-bold text-foreground">Torne-se Vion Pro</p>
+            <p className="text-xs text-muted-foreground">Mentor ilimitado, sem anúncios e muito mais</p>
           </div>
-          <Zap className="h-4 w-4 shrink-0 text-amber-400" />
+          <Zap className="h-4 w-4 shrink-0 text-primary" />
         </Link>
       )}
     </div>

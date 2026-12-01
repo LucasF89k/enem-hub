@@ -174,14 +174,14 @@ export default async function AnalyticsPage() {
         </Card>
         <Card>
           <CardContent className="pt-4 pb-4 flex flex-col items-center gap-1">
-            <Flame className="h-5 w-5 text-orange-500" />
+            <Flame className="h-5 w-5 text-foreground" />
             <p className="text-2xl font-bold">{effectiveStreak(profile?.streak ?? 0, profile?.lastStudyDate ?? null)}</p>
             <p className="text-xs text-muted-foreground">Dias de streak</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-4 pb-4 flex flex-col items-center gap-1">
-            <Zap className="h-5 w-5 text-yellow-500" />
+            <Zap className="h-5 w-5 text-foreground" />
             <p className="text-2xl font-bold">{(profile?.totalXP ?? 0).toLocaleString("pt-BR")}</p>
             <p className="text-xs text-muted-foreground">XP total</p>
           </CardContent>

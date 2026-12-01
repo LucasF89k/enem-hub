@@ -31,10 +31,10 @@ const DIFFICULTY_LABEL: Record<string, string> = {
   VERY_HARD: "Muito difícil",
 }
 const DIFFICULTY_CLASS: Record<string, string> = {
-  EASY: "border-green-500/30 bg-green-500/10 text-green-700 dark:text-green-400",
-  MEDIUM: "border-yellow-500/30 bg-yellow-500/10 text-yellow-700 dark:text-yellow-400",
-  HARD: "border-orange-500/30 bg-orange-500/10 text-orange-700 dark:text-orange-400",
-  VERY_HARD: "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-400",
+  EASY: "border-border bg-foreground/[0.04] text-muted-foreground",
+  MEDIUM: "border-border bg-foreground/[0.04] text-foreground",
+  HARD: "border-primary/30 bg-primary/10 text-primary",
+  VERY_HARD: "border-primary/40 bg-primary/15 text-primary",
 }
 
 type Filter = "all" | "EASY" | "MEDIUM" | "HARD" | "shuffle" | "wrong"
@@ -272,16 +272,16 @@ export function TopicQuestionsInline({
         ? "border-primary bg-primary/10 ring-1 ring-primary"
         : "border-border bg-card hover:bg-muted/50 cursor-pointer"
     }
-    if (optId === result?.correctId) return "border-green-500 bg-green-500/12 ring-1 ring-green-500/50"
-    if (optId === selectedId && !result?.isCorrect) return "border-red-500 bg-red-500/12 ring-1 ring-red-500/50"
+    if (optId === result?.correctId) return "border-primary bg-primary/12 ring-1 ring-primary/50"
+    if (optId === selectedId && !result?.isCorrect) return "border-destructive bg-destructive/12 ring-1 ring-destructive/50"
     return "border-border bg-card opacity-50"
   }
   function letterClass(optId: string) {
     if (!confirmed) {
       return optId === selectedId ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
     }
-    if (optId === result?.correctId) return "bg-green-500 text-white"
-    if (optId === selectedId && !result?.isCorrect) return "bg-red-500 text-white"
+    if (optId === result?.correctId) return "bg-primary text-white"
+    if (optId === selectedId && !result?.isCorrect) return "bg-destructive text-white"
     return "bg-muted text-muted-foreground"
   }
 
@@ -378,18 +378,18 @@ export function TopicQuestionsInline({
             <div
               className={cn(
                 "flex items-center gap-3 rounded-xl border px-4 py-3",
-                result.isCorrect ? "border-green-500/30 bg-green-500/12" : "border-red-500/30 bg-red-500/12",
+                result.isCorrect ? "border-primary/30 bg-primary/12" : "border-destructive/30 bg-destructive/12",
               )}
             >
               {result.isCorrect ? (
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-green-500" />
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-primary" />
               ) : (
-                <XCircle className="h-5 w-5 shrink-0 text-red-500" />
+                <XCircle className="h-5 w-5 shrink-0 text-destructive" />
               )}
               <p
                 className={cn(
                   "flex items-center gap-1.5 font-semibold",
-                  result.isCorrect ? "text-green-700 dark:text-green-400" : "text-red-700 dark:text-red-400",
+                  result.isCorrect ? "text-primary" : "text-destructive",
                 )}
               >
                 {result.isCorrect ? "Correto!" : "Errado"}

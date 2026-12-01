@@ -16,10 +16,10 @@ export interface PlanItemWithType {
 const TYPE_META: Record<string, { label: string; icon: React.ReactNode; tint: string }> = {
   CONTENT: { label: "Teoria", icon: <BookOpen className="h-3.5 w-3.5" />, tint: "bg-primary/15 text-primary" },
   QUESTIONS: { label: "Questões", icon: <HelpCircle className="h-3.5 w-3.5" />, tint: "bg-accent/15 text-accent" },
-  FLASHCARDS: { label: "Flashcards", icon: <Brain className="h-3.5 w-3.5" />, tint: "bg-purple-500/15 text-purple-500" },
-  SIMULADO: { label: "Simulado", icon: <ClipboardList className="h-3.5 w-3.5" />, tint: "bg-orange-500/15 text-orange-500" },
-  REDACAO: { label: "Redação", icon: <PenLine className="h-3.5 w-3.5" />, tint: "bg-pink-500/15 text-pink-500" },
-  REVISION: { label: "Revisão", icon: <Brain className="h-3.5 w-3.5" />, tint: "bg-yellow-500/15 text-yellow-500" },
+  FLASHCARDS: { label: "Flashcards", icon: <Brain className="h-3.5 w-3.5" />, tint: "bg-foreground/[0.06] text-foreground" },
+  SIMULADO: { label: "Simulado", icon: <ClipboardList className="h-3.5 w-3.5" />, tint: "bg-foreground/[0.06] text-foreground" },
+  REDACAO: { label: "Redação", icon: <PenLine className="h-3.5 w-3.5" />, tint: "bg-foreground/[0.06] text-foreground" },
+  REVISION: { label: "Revisão", icon: <Brain className="h-3.5 w-3.5" />, tint: "bg-foreground/[0.06] text-foreground" },
 }
 
 export function TopicPlanCard({

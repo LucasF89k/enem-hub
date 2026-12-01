@@ -29,7 +29,7 @@ export function AchievementToast({ achievements }: Props) {
                 </p>
                 <p className="font-bold text-sm">{a.name}</p>
                 <p className="text-xs text-muted-foreground">{a.description}</p>
-                <p className="text-xs font-medium text-amber-500 mt-0.5">+{a.xpReward} XP</p>
+                <p className="text-xs font-medium text-primary mt-0.5">+{a.xpReward} XP</p>
               </div>
             </div>
           ),

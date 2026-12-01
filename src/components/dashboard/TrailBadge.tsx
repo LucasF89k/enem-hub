@@ -60,41 +60,41 @@ export async function TrailBadge({ userId }: { userId: string }) {
           </p>
           <div className="flex h-2 rounded-full overflow-hidden gap-px">
             <div
-              className="bg-blue-500 rounded-l-full"
+              className="bg-primary rounded-l-full"
               style={{ width: `${config.ratios.content * 100}%` }}
               title={`Teoria: ${Math.round(config.ratios.content * 100)}%`}
             />
             <div
-              className="bg-green-500"
+              className="bg-primary/70"
               style={{ width: `${config.ratios.questions * 100}%` }}
               title={`Questões: ${Math.round(config.ratios.questions * 100)}%`}
             />
             <div
-              className="bg-purple-500"
+              className="bg-primary/45"
               style={{ width: `${config.ratios.flashcards * 100}%` }}
               title={`Flashcards: ${Math.round(config.ratios.flashcards * 100)}%`}
             />
             <div
-              className="bg-orange-500 rounded-r-full"
+              className="bg-primary/25 rounded-r-full"
               style={{ width: `${config.ratios.simulados * 100}%` }}
               title={`Simulados: ${Math.round(config.ratios.simulados * 100)}%`}
             />
           </div>
           <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-muted-foreground">
             <span className="flex items-center gap-1">
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-blue-500" />
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary" />
               Teoria {Math.round(config.ratios.content * 100)}%
             </span>
             <span className="flex items-center gap-1">
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-green-500" />
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary/70" />
               Questões {Math.round(config.ratios.questions * 100)}%
             </span>
             <span className="flex items-center gap-1">
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-purple-500" />
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary/45" />
               Cards {Math.round(config.ratios.flashcards * 100)}%
             </span>
             <span className="flex items-center gap-1">
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-orange-500" />
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary/25" />
               Simulados {Math.round(config.ratios.simulados * 100)}%
             </span>
           </div>

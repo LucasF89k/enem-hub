@@ -107,7 +107,7 @@ export function VideoModal({ video, onClose, onWatched }: VideoModalProps) {
 
           {/* XP toast inline */}
           {showXP && (
-            <div className="flex items-center gap-2 rounded-lg border border-yellow-500/30 bg-yellow-500/10 px-3 py-2 text-sm text-yellow-700 dark:text-yellow-400">
+            <div className="flex items-center gap-2 rounded-lg border border-border bg-foreground/[0.04] px-3 py-2 text-sm text-muted-foreground">
               <span>⚡</span>
               <span className="font-medium">+15 XP: vídeo concluído!</span>
             </div>
@@ -130,11 +130,11 @@ export function VideoModal({ video, onClose, onWatched }: VideoModalProps) {
           ) : (
             <div
               className={cn(
-                "flex items-center justify-center gap-2 rounded-xl border border-green-500/30 bg-green-500/10 px-4 py-3"
+                "flex items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-4 py-3"
               )}
             >
-              <CheckCircle2 className="h-4 w-4 text-green-500 shrink-0" />
-              <span className="text-sm font-medium text-green-700 dark:text-green-400">
+              <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />
+              <span className="text-sm font-medium text-primary">
                 Assistido
                 {watchedDate && (
                   <span className="text-muted-foreground font-normal"> · {watchedDate}</span>

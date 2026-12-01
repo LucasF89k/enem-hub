@@ -89,8 +89,8 @@ export function Header({ actions, className, user }: HeaderProps) {
           <h1 className="text-base font-semibold text-foreground truncate">
             Olá, {firstName}
           </h1>
-          <span className="flex items-center gap-1 rounded-full bg-warning/12 px-2 py-0.5 text-xs font-semibold text-warning">
-            <Flame className="h-3 w-3 fill-warning" />
+          <span className="flex items-center gap-1 rounded-full bg-foreground/[0.06] px-2 py-0.5 text-xs font-semibold text-foreground">
+            <Flame className="h-3 w-3 fill-foreground" />
             {user?.streak ?? 0}
           </span>
         </div>

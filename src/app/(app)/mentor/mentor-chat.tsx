@@ -9,7 +9,7 @@ import { fileToAttachment, isImageDataUrl, ATTACH_ACCEPT } from "@/lib/attach"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
-import { Send, Loader2, Trash2, Copy, Check, User, CalendarCheck, ArrowRight, Layers, ImagePlus, X, FileText } from "lucide-react"
+import { Send, Loader2, Trash2, Copy, Check, User, CalendarCheck, ArrowRight, Layers, ImagePlus, X, FileText, PenLine, CalendarDays, Target, Timer } from "lucide-react"
 import { useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { toast } from "sonner"
@@ -19,6 +19,13 @@ import {
   type ImportedPlanInput,
 } from "@/app/actions/planner.actions"
 import { saveMentorFlashcards } from "@/app/actions/flashcard.actions"
+
+const SUGGESTION_ICONS: Record<string, typeof PenLine> = {
+  "Meus pontos fracos": Target,
+  "O que estudar hoje?": CalendarDays,
+  "Dicas de redação": PenLine,
+  "Estratégia de prova": Timer,
+}
 
 const QUICK_ACTIONS = [
   { label: "Meus pontos fracos", text: "Quais são meus principais pontos fracos com base nas minhas questões erradas? Me dê um plano focado." },
@@ -170,9 +177,9 @@ function ApplyImportedPlanCard({ plan }: { plan: ImportedPlan }) {
   }
 
   return (
-    <div className="mt-2 rounded-2xl border bg-background p-4">
+    <div className="mt-2 rounded-2xl bg-background p-4 shadow-card">
       <div className="mb-2 flex items-center gap-2">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+        <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10">
           <CalendarCheck className="h-4 w-4 text-primary" />
         </div>
         <p className="text-sm font-semibold">
@@ -212,9 +219,9 @@ function SaveFlashcardsCard({ cards, topicId }: { cards: FlashcardDraft[]; topic
   }
 
   return (
-    <div className="mt-2 rounded-2xl border bg-background p-4">
+    <div className="mt-2 rounded-2xl bg-background p-4 shadow-card">
       <div className="mb-2 flex items-center gap-2">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+        <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10">
           <Layers className="h-4 w-4 text-primary" />
         </div>
         <p className="text-sm font-semibold">{cards.length} flashcards prontos</p>
@@ -254,9 +261,9 @@ function ApplyPlanCard({ plan }: { plan: VionPlan }) {
   const days = (plan.weekDays ?? []).map((d) => WEEKDAY_LABELS[d]).join(" · ")
 
   return (
-    <div className="mt-2 rounded-2xl border bg-background p-4">
+    <div className="mt-2 rounded-2xl bg-background p-4 shadow-card">
       <div className="mb-3 flex items-center gap-2">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+        <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10">
           <CalendarCheck className="h-4 w-4 text-primary" />
         </div>
         <p className="text-sm font-semibold">Rotina proposta</p>
@@ -308,10 +315,11 @@ function CopyButton({ text }: { text: string }) {
   return (
     <button
       onClick={handleCopy}
-      className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded"
-      title="Copiar"
+      type="button"
+      className="inline-flex h-8 items-center gap-1.5 rounded-full bg-foreground/[0.05] px-3 text-xs font-semibold text-muted-foreground shadow-hairline transition-[background-color,color,transform] duration-300 ease-soft hover:bg-foreground/[0.09] hover:text-foreground active:scale-[0.97]"
     >
-      {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+      {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+      {copied ? "Copiado" : "Copiar"}
     </button>
   )
 }
@@ -502,13 +510,20 @@ export function MentorChat() {
     setLoading(false)
   }
 
+  const isEmptyState =
+    !isLoading &&
+    (messages.length === 0 ||
+      (messages.length === 1 &&
+        messages[0].role === "assistant" &&
+        messages[0].content.includes("Sou o **Mentor ENEM**")))
+
   return (
     <div
       className="fixed inset-x-0 top-0 z-30 flex min-h-0 flex-col overflow-hidden bg-background"
       style={{ bottom: "calc(3.5rem + max(env(safe-area-inset-bottom), 0.5rem))" }}
     >
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-2 border-b shrink-0">
+      <div className="flex items-center justify-between px-4 py-2 shrink-0 shadow-[0_1px_0_hsl(0_0%_100%/0.08)]">
         <div className="flex items-center gap-2">
           <MentorMascot size={30} />
           <div>
@@ -530,7 +545,38 @@ export function MentorChat() {
 
       {/* Messages */}
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 space-y-4">
-        {messages.map((msg) => (
+        {isEmptyState ? (
+          <div className="mx-auto flex min-h-full w-full max-w-lg flex-col items-center justify-center py-6 text-center">
+            <span className="flex h-24 w-24 items-center justify-center rounded-full bg-foreground/[0.05] shadow-hairline">
+              <MentorAvatar size={72} />
+            </span>
+            <h1 className="mt-6 text-balance text-[26px] font-semibold leading-[1.05] tracking-[-0.035em]">
+              O que você quer entender hoje?
+            </h1>
+            <p className="mt-2.5 max-w-[32em] text-pretty text-sm text-muted-foreground">
+              Pergunte sobre qualquer matéria. O mentor usa seus erros e seu plano para responder.
+            </p>
+            <div className="mt-10 w-full text-left">
+              <p className="px-1.5 pb-1.5 text-[13px] text-muted-foreground">Comece por aqui</p>
+              {QUICK_ACTIONS.filter((a) => a.label in SUGGESTION_ICONS).map((action) => {
+                const Icon = SUGGESTION_ICONS[action.label]
+                return (
+                  <button
+                    key={action.label}
+                    type="button"
+                    onClick={() => handleQuickAction(action.text)}
+                    className="group flex w-full items-center gap-2.5 rounded-xl px-1.5 py-2.5 text-left text-base shadow-[inset_0_-1px_0_hsl(0_0%_100%/0.06)] transition-colors duration-300 ease-soft last:shadow-none hover:bg-foreground/[0.04]"
+                  >
+                    <Icon className="h-5 w-5 shrink-0 text-muted-foreground" />
+                    <span className="flex-1 text-pretty">{action.label}</span>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-[transform,color] duration-300 ease-soft group-hover:translate-x-0.5 group-hover:text-foreground" />
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        ) : null}
+        {(isEmptyState ? [] : messages).map((msg) => (
           <div
             key={msg.id}
             className={cn(
@@ -545,7 +591,7 @@ export function MentorChat() {
                 "max-w-[min(85%,65ch)] text-pretty rounded-2xl px-4 py-2.5 text-sm",
                 msg.role === "user"
                   ? "bg-primary text-primary-foreground rounded-tr-sm"
-                  : "bg-muted rounded-tl-sm"
+                  : "bg-foreground/[0.05] shadow-hairline rounded-tl-sm"
               )}
             >
               {msg.role === "assistant" ? (
@@ -573,7 +619,7 @@ export function MentorChat() {
                       {folha && !isLoading && <ApplyImportedPlanCard plan={folha} />}
                       {cards && !isLoading && <SaveFlashcardsCard cards={cards} topicId={topicId} />}
                       {cleaned && !isLoading && (
-                        <div className="flex justify-end mt-1">
+                        <div className="mt-3 flex flex-wrap gap-2 pt-3 shadow-[0_-1px_0_hsl(0_0%_100%/0.08)]">
                           <CopyButton text={cleaned} />
                         </div>
                       )}
@@ -622,7 +668,7 @@ export function MentorChat() {
         {isLoading && messages[messages.length - 1]?.role !== "assistant" && (
           <div className="flex gap-2.5 justify-start">
             <MentorAvatar size={32} />
-            <div className="bg-muted rounded-2xl rounded-tl-sm px-4 py-2.5">
+            <div className="rounded-2xl rounded-tl-sm bg-foreground/[0.05] px-4 py-2.5 shadow-hairline">
               <TypingDots />
             </div>
           </div>
@@ -632,14 +678,14 @@ export function MentorChat() {
       </div>
 
       {/* Quick action chips */}
-      <div className="px-4 py-2 border-t shrink-0">
+      <div className="px-4 py-2 shrink-0 shadow-[0_-1px_0_hsl(0_0%_100%/0.08)]">
         <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
           {QUICK_ACTIONS.map((action) => (
             <button
               key={action.label}
               onClick={() => handleQuickAction(action.text)}
               disabled={isLoading}
-              className="whitespace-nowrap text-xs px-3 py-1.5 rounded-full border bg-background hover:bg-muted transition-colors shrink-0 disabled:opacity-50"
+              className="whitespace-nowrap text-xs px-3 py-1.5 rounded-full bg-foreground/[0.05] shadow-hairline hover:bg-foreground/[0.09] transition-colors duration-300 ease-soft shrink-0 disabled:opacity-50"
             >
               {action.label}
             </button>
@@ -648,7 +694,7 @@ export function MentorChat() {
       </div>
 
       {/* Input */}
-      <div className="px-4 pb-2 pt-2 shrink-0 border-t">
+      <div className="px-4 pb-2 pt-2 shrink-0">
         {/* Preview do anexo (imagem ou PDF) */}
         {imageData && (
           <div className="mb-2 relative inline-block">

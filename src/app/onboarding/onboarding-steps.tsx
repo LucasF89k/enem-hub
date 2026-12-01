@@ -6,8 +6,8 @@ import {
   CalendarIcon,
   Check,
   ChevronsUpDown,
-  ChevronLeft,
-  ChevronRight,
+  ArrowLeft,
+  ArrowRight,
   Sparkles,
   Target,
   Clock,
@@ -76,8 +76,8 @@ const slideVariants: Variants = {
 
 function getScoreLabel(score: number): { text: string; color: string } {
   if (score >= 900) return { text: "Nota de Medicina 🏥", color: "text-accent" }
-  if (score >= 800) return { text: "Muito boa pontuação ⭐", color: "text-yellow-400" }
-  return { text: "Boa pontuação 📈", color: "text-blue-400" }
+  if (score >= 800) return { text: "Muito boa pontuação ⭐", color: "text-primary" }
+  return { text: "Boa pontuação 📈", color: "text-muted-foreground" }
 }
 
 function formatHours(hours: number): string {
@@ -543,8 +543,8 @@ export function OnboardingSteps({ defaultName }: OnboardingStepsProps) {
               </>
             ) : (
               <>
-                <Sparkles className="w-5 h-5" />
                 Começar a estudar
+                <ArrowRight className="w-5 h-5" />
               </>
             )}
           </Button>
@@ -581,24 +581,31 @@ export function OnboardingSteps({ defaultName }: OnboardingStepsProps) {
 
       {/* Step indicator */}
       <div className="flex items-center justify-between px-4 pt-3 pb-1">
-        <div className="flex items-center gap-2">
+        <span className="text-xs font-medium text-foreground">
+          Passo {step + 1} de {TOTAL_STEPS}
+        </span>
+        <div
+          className="flex items-center gap-1.5"
+          role="progressbar"
+          aria-valuemin={1}
+          aria-valuemax={TOTAL_STEPS}
+          aria-valuenow={step + 1}
+          aria-label={`Passo ${step + 1} de ${TOTAL_STEPS}`}
+        >
           {Array.from({ length: TOTAL_STEPS }).map((_, i) => (
             <div
               key={i}
               className={cn(
-                "rounded-full transition-all duration-300",
+                "h-2 rounded-full transition-all duration-300 ease-soft",
                 i === step
-                  ? "w-5 h-2 bg-primary"
+                  ? "w-6 bg-foreground"
                   : i < step
-                  ? "w-2 h-2 bg-primary/60"
-                  : "w-2 h-2 bg-muted-foreground/30"
+                  ? "w-2 bg-foreground/60"
+                  : "w-2 bg-card shadow-hairline"
               )}
             />
           ))}
         </div>
-        <span className="text-xs text-muted-foreground">
-          {step + 1} de {TOTAL_STEPS}
-        </span>
       </div>
 
       {/* Animated step content */}
@@ -615,7 +622,9 @@ export function OnboardingSteps({ defaultName }: OnboardingStepsProps) {
             className="absolute inset-0 overflow-y-auto"
           >
             <div className="px-4 py-4 max-w-lg mx-auto pb-32">
-              {STEPS[step]}
+              <div className="rounded-3xl bg-card p-5 shadow-card sm:p-6">
+                {STEPS[step]}
+              </div>
             </div>
           </motion.div>
         </AnimatePresence>
@@ -630,7 +639,7 @@ export function OnboardingSteps({ defaultName }: OnboardingStepsProps) {
             className="h-12 gap-1.5 px-4"
             onClick={goPrev}
           >
-            <ChevronLeft className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4" />
             Voltar
           </Button>
         ) : (
@@ -645,7 +654,7 @@ export function OnboardingSteps({ defaultName }: OnboardingStepsProps) {
             disabled={!canGoNext()}
           >
             Avançar
-            <ChevronRight className="w-4 h-4" />
+            <ArrowRight className="w-4 h-4" />
           </Button>
         )}
       </div>
