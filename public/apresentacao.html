@@ -848,11 +848,16 @@ function enter(s,d){
   t.from(q(s,'.top'),{y:10*d,autoAlpha:0,duration:.4},0);
   const lines=(splits.get(s)||[]).flatMap(p=>p.lines);
   if(lines.length) t.from(lines,{yPercent:110*d,duration:.9,ease:'expo.out',stagger:.07},.05);
-  t.from(q(s,'.eyebrow,.sub,.pill,.btn,.qr'),{y:16*d,autoAlpha:0,duration:.6,stagger:.05},.2);
-  t.from(q(s,'.stone,.illus,.phone,.browser,.hero,.hub,.card,.spaced'),{y:42*d,scale:.97,autoAlpha:0,duration:1,ease:'expo.out',stagger:.08},.15);
-  t.from(q(s,'.list .it,.flow > *,.cols-3 > *,.cols-2 > .node,.tab,.app,.hub-nodes > g,.spaced g g,.bar,.tick'),{y:14*d,autoAlpha:0,duration:.5,stagger:.045},.35);
-  t.from(q(s,'.bar .fill'),{scaleX:0,duration:1.1,ease:'expo.out',stagger:.08},.55);
-  t.from(q(s,'.spokes line'),{attr:{x2:380,y2:280},duration:.8,stagger:.06},.4);
+  // cada elemento entra num grupo só: dois tweens no mesmo elemento fazem ele piscar
+  const seen=new Set(),take=sel=>q(s,sel).filter(el=>!seen.has(el)&&seen.add(el));
+  const media=take('.flow > *,.stone,.illus,.phone,.browser,.hero,.hub,.card,.spaced');
+  const text=take('.eyebrow,.sub,.pill,.btn,.qr');
+  const items=take('.list .it,.cols-3 > *,.cols-2 > .node,.tab,.app,.hub-nodes > g,.spaced g g,.bar,.tick');
+  if(text.length) t.from(text,{y:16*d,autoAlpha:0,duration:.6,stagger:.05},.2);
+  if(media.length) t.from(media,{y:42*d,scale:.97,autoAlpha:0,duration:1,ease:'expo.out',stagger:.08},.15);
+  if(items.length) t.from(items,{y:14*d,autoAlpha:0,duration:.5,stagger:.045},.35);
+  if(q(s,'.bar .fill').length) t.from(q(s,'.bar .fill'),{scaleX:0,duration:1.1,ease:'expo.out',stagger:.08},.55);
+  if(q(s,'.spokes line').length) t.from(q(s,'.spokes line'),{attr:{x2:380,y2:280},duration:.8,stagger:.06},.4);
   q(s,'[data-count]').forEach(el=>{
     const end=+el.dataset.count,pre=el.dataset.prefix||'',o={v:0};
     t.to(o,{v:end,duration:1.4,ease:'expo.out',onUpdate:()=>{el.textContent=pre+Math.round(o.v).toLocaleString('pt-BR')}},.2);
