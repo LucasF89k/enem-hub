@@ -57,7 +57,7 @@ function TypingDots() {
       {[0, 1, 2].map((i) => (
         <span
           key={i}
-          className="h-2 w-2 animate-bounce rounded-full bg-muted-foreground/60"
+          className="h-2 w-2 animate-pulse rounded-full bg-muted-foreground/60"
           style={{ animationDelay: `${i * 0.15}s`, animationDuration: "0.9s" }}
         />
       ))}
@@ -542,7 +542,7 @@ export function MentorChat() {
 
             <div
               className={cn(
-                "max-w-[85%] rounded-2xl px-4 py-2.5 text-sm",
+                "max-w-[min(85%,65ch)] text-pretty rounded-2xl px-4 py-2.5 text-sm",
                 msg.role === "user"
                   ? "bg-primary text-primary-foreground rounded-tr-sm"
                   : "bg-muted rounded-tl-sm"

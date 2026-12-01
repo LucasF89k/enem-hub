@@ -148,7 +148,7 @@ export function FlashcardReviewScreen({
       x.set(0)
       handleRating(1)
     } else {
-      animate(x, 0, { type: "spring", stiffness: 400, damping: 30 })
+      animate(x, 0, { duration: 0.3, ease: [0.2, 0.8, 0.2, 1] })
     }
   }
 

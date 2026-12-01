@@ -47,7 +47,7 @@ function ActiveHighlight() {
     <motion.span
       layoutId="bottom-nav-highlight"
       className="absolute inset-x-1 inset-y-1 -z-10 rounded-2xl bg-primary/10"
-      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+      transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
     />
   )
 }

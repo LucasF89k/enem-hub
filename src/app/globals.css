@@ -259,3 +259,52 @@
   color: var(--muted-foreground);
   font-weight: 600;
 }
+
+/* ── Metais (pódio e medalhas do ranking) ─────────────────────────────
+   Metal realista = reflexo de ambiente (faixas claro/escuro em diagonal),
+   luz de cima, escovado fino, chanfro interno e brilho que corre no hover.
+   Cada metal só troca a paleta: --m-d escuro, --m-m médio, --m-l claro,
+   --m-h especular, --m-ink texto em cima, --m-glow sombra colorida. */
+.metal-gold   { --m-d: #6e4f0e; --m-m: #c3911c; --m-l: #e9c55c; --m-h: #fff4c8; --m-ink: #3a2904; --m-glow: rgb(195 145 28 / .55); }
+.metal-silver { --m-d: #5f646c; --m-m: #a4a9b1; --m-l: #d3d7dd; --m-h: #ffffff; --m-ink: #22252a; --m-glow: rgb(164 169 177 / .4); }
+.metal-bronze { --m-d: #552f13; --m-m: #a3602b; --m-l: #cf8d55; --m-h: #f7d4b2; --m-ink: #2c1607; --m-glow: rgb(163 96 43 / .5); }
+
+.metal {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--m-ink);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / .28), transparent 42%, rgb(0 0 0 / .22)),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / .05) 0 1px, transparent 1px 3px),
+    linear-gradient(125deg, var(--m-d) 0%, var(--m-l) 20%, var(--m-m) 36%, var(--m-h) 48%, var(--m-m) 58%, var(--m-d) 78%, var(--m-l) 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .6),
+    inset 0 -1px 0 rgb(0 0 0 / .35),
+    inset 0 0 0 1px rgb(0 0 0 / .12),
+    0 10px 24px -12px var(--m-glow);
+}
+.metal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 38%, rgb(255 255 255 / .5) 50%, transparent 62%);
+  mix-blend-mode: overlay;
+  transform: translateX(-130%);
+  transition: transform .9s cubic-bezier(.2, .8, .2, 1);
+}
+.metal:hover::after,
+.group:hover .metal::after { transform: translateX(130%); }
+
+/* Moldura metálica (avatar): conic dá o reflexo girando em volta do aro */
+.metal-ring {
+  padding: 2.5px;
+  border-radius: 9999px;
+  background: conic-gradient(from 200deg, var(--m-d), var(--m-h), var(--m-m), var(--m-d), var(--m-l), var(--m-h), var(--m-d));
+  box-shadow: 0 6px 18px -8px var(--m-glow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .metal::after { transition: none; }
+}

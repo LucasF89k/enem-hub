@@ -88,7 +88,7 @@ export function StreakFlameOverlay({ open, onClose, streakIncreased, streak, xp 
             <motion.div
               initial={{ scale: 0.3, y: 24, opacity: 0 }}
               animate={{ scale: 1, y: 0, opacity: 1 }}
-              transition={{ type: "spring", stiffness: 240, damping: 18, delay: 0.05 }}
+              transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1], delay: 0.05 }}
             >
               {mounted && (
                 <Lottie
