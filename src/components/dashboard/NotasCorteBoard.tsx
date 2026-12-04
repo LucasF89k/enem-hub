@@ -1,7 +1,8 @@
 "use client"
 
-import { useMemo, useState, useTransition } from "react"
-import { Search, Check, GraduationCap, Loader2 } from "lucide-react"
+import { useId, useMemo, useState, useTransition } from "react"
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
+import { Search, Check, GraduationCap, Loader2, ChevronDown } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { setTargetInstitution } from "@/app/actions/settings.actions"
 import {
@@ -37,6 +38,9 @@ export function NotasCorteBoard({
   const [tipo, setTipo] = useState<TipoIES | "all">("all")
   const [pending, startTransition] = useTransition()
   const [optimisticId, setOptimisticId] = useState<string | null>(selectedUniId)
+  const [open, setOpen] = useState(false)
+  const reduce = useReducedMotion()
+  const panelId = useId()
   const hasScore = estimatedScore > 0
 
   const base = useMemo(
@@ -65,21 +69,45 @@ export function NotasCorteBoard({
   }
 
   return (
-    <div className="w-full rounded-2xl border">
-      {/* Cabeçalho */}
-      <div className="flex items-center gap-2 border-b px-4 py-3">
+    <div className="w-full overflow-hidden rounded-2xl bg-card shadow-hairline">
+      {/* Cabeçalho (accordion) */}
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls={panelId}
+        className="flex w-full items-center gap-2 px-4 py-3 text-left"
+      >
         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
           <GraduationCap className="h-4 w-4 text-primary" />
         </div>
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold">Notas de corte: {curso.nome}</p>
           <p className="text-[11px] text-muted-foreground">
-            Corte típico ~{cursoMedia(curso)} · toque para definir sua meta
+            Corte típico ~{cursoMedia(curso)} · toque para ver as universidades
           </p>
         </div>
         {pending && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
-      </div>
+        <ChevronDown
+          className={cn(
+            "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-300 ease-soft motion-reduce:transition-none",
+            open && "rotate-180",
+          )}
+        />
+      </button>
 
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            id={panelId}
+            key="panel"
+            initial={reduce ? false : { height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { height: 0, opacity: 0 }}
+            transition={{ duration: reduce ? 0 : 0.3, ease: [0.2, 0.8, 0.2, 1] }}
+            className="overflow-hidden"
+          >
+            <div className="border-t">
       {/* Busca */}
       <div className="flex items-center gap-2 border-b px-3">
         <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -92,14 +120,14 @@ export function NotasCorteBoard({
       </div>
 
       {/* Filtros por tipo */}
-      <div className="flex flex-wrap gap-1.5 border-b px-3 py-2.5">
+      <div className="scroll-fade-x flex gap-1.5 overflow-x-auto border-b px-3 py-2.5">
         {FILTROS.map((ft) => (
           <button
             key={ft.value}
             type="button"
             onClick={() => setTipo(ft.value)}
             className={cn(
-              "rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors",
+              "shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors",
               tipo === ft.value
                 ? "bg-primary text-primary-foreground"
                 : "bg-muted/50 text-muted-foreground hover:bg-muted",
@@ -111,7 +139,7 @@ export function NotasCorteBoard({
       </div>
 
       {/* Lista rolável */}
-      <div className="max-h-[380px] overflow-y-auto">
+      <div className="max-h-[320px] overflow-y-auto">
         {lista.length === 0 && (
           <p className="px-4 py-8 text-center text-sm text-muted-foreground">
             Nenhuma universidade encontrada.
@@ -166,6 +194,10 @@ export function NotasCorteBoard({
       <p className="border-t px-4 py-2 text-center text-[10px] text-muted-foreground">
         Estimativa por seletividade da universidade · ampla concorrência · referência 2024
       </p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

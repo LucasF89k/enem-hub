@@ -150,25 +150,29 @@ export default async function ProfilePage() {
           </p>
         </div>
 
-        {/* 3 métricas com ícone "glow" */}
-        <div className="relative z-10 mt-7 flex items-start justify-center gap-3">
-          <MetricGlow icon={<Hourglass className="h-6 w-6" />} value={focusLabel} label="Horas de foco" tint="text-primary" />
-          <MetricGlow icon={<Flame className="h-6 w-6 fill-current" />} value={String(effectiveStreak(profile?.streak ?? 0, profile?.lastStudyDate ?? null))} label="Dias seguidos" tint="text-foreground" />
-          <MetricGlow
-            icon={<Globe2 className="h-6 w-6" />}
-            value={rankPercent !== null ? `Top ${rankPercent}%` : "--"}
-            label="No ranking"
-            tint="text-primary"
-          />
-        </div>
       </div>
 
       {/* Do XP bar em diante, a coluna volta a ser limitada (max-w-2xl),
           igual ao resto do app: só o hero acima tem a imagem esticada. */}
       <div className="mx-auto max-w-2xl">
+        {/* Estatísticas em cards (superfície sólida) */}
+        <div className="grid grid-cols-3 gap-2.5 px-4">
+          <StatCard icon={<Hourglass className="h-5 w-5" />} value={focusLabel} label="Horas de foco" />
+          <StatCard
+            icon={<Flame className="h-5 w-5" />}
+            value={String(effectiveStreak(profile?.streak ?? 0, profile?.lastStudyDate ?? null))}
+            label="Dias seguidos"
+          />
+          <StatCard
+            icon={<Globe2 className="h-5 w-5" />}
+            value={rankPercent !== null ? `Top ${rankPercent}%` : "--"}
+            label="No ranking"
+          />
+        </div>
+
         {/* XP bar */}
         {profile && (
-          <div className="px-4">
+          <div className="mt-3 px-4">
             <div className="opal-glass-card rounded-2xl p-4">
               <div className="mb-2 flex items-center justify-between text-xs">
                 <span className="font-semibold text-foreground">Nível {profile.currentLevel}</span>
@@ -298,22 +302,12 @@ export default async function ProfilePage() {
   )
 }
 
-function MetricGlow({
-  icon,
-  value,
-  label,
-  tint,
-}: {
-  icon: React.ReactNode
-  value: string
-  label: string
-  tint: string
-}) {
+function StatCard({ icon, value, label }: { icon: React.ReactNode; value: string; label: string }) {
   return (
-    <div className="flex w-24 flex-col items-center gap-1.5 text-center">
-      <div className={`${tint} drop-shadow-[0_0_10px_currentColor]`}>{icon}</div>
-      <p className={`text-lg font-bold leading-none ${tint}`}>{value}</p>
-      <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</p>
+    <div className="flex min-w-0 flex-1 flex-col items-start gap-2 rounded-2xl bg-card p-3.5 shadow-hairline">
+      <span className="text-primary">{icon}</span>
+      <p className="text-[22px] font-semibold leading-none tabular-nums text-foreground">{value}</p>
+      <p className="text-[11px] leading-tight text-muted-foreground">{label}</p>
     </div>
   )
 }
