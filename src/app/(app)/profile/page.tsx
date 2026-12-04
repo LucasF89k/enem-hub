@@ -123,7 +123,7 @@ export default async function ProfilePage() {
       {/* Hero com nebulosa (só no topo, atrás do avatar). A imagem fica FORA
           da coluna limitada (max-w-2xl) de propósito, pra esticar até a
           borda da tela em telas largas, igual à nebulosa da Home. */}
-      <div className="relative -mt-12 overflow-hidden pt-16 pb-6">
+      <div className="relative -mt-12 overflow-x-clip pt-16 pb-6">
         <div
           aria-hidden
           className="opal-nebula pointer-events-none absolute inset-x-0 top-0 z-0 h-[340px] overflow-hidden"
@@ -139,7 +139,7 @@ export default async function ProfilePage() {
         {/* Scrim: garante leitura do nome/nível sobre a nebulosa */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-[340px] bg-gradient-to-t from-black/60 via-black/30 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-[340px] bg-[linear-gradient(to_bottom,transparent_0%,rgb(0_0_0/0.45)_45%,rgb(0_0_0/0.3)_70%,transparent_100%)]"
         />
 
         <div className="relative z-10 mx-auto flex max-w-2xl flex-col items-center px-4">
@@ -154,7 +154,8 @@ export default async function ProfilePage() {
 
       {/* Do XP bar em diante, a coluna volta a ser limitada (max-w-2xl),
           igual ao resto do app: só o hero acima tem a imagem esticada. */}
-      <div className="mx-auto max-w-2xl">
+      {/* relative z-10: a nebulosa do hero continua por trás dos cards até o fade terminar */}
+      <div className="relative z-10 mx-auto max-w-2xl">
         {/* Estatísticas em cards (superfície sólida) */}
         <div className="grid grid-cols-3 gap-2.5 px-4">
           <StatCard icon={<Hourglass className="h-5 w-5" />} value={focusLabel} label="Horas de foco" />
