@@ -63,7 +63,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           Início
         </Link>
 
-        <AuthMotion className="opal-glass-card w-full max-w-[400px] rounded-3xl px-6 pb-6 pt-8 sm:px-7 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none">
+        <AuthMotion className="opal-glass-card auth-card w-full max-w-[400px] rounded-3xl px-6 pb-6 pt-8 sm:px-7">
           {/* Logo só no mobile; no desktop ela vive no painel */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo-app.png" alt="Vion" className="mx-auto mb-4 h-20 w-20 object-contain lg:hidden" />
