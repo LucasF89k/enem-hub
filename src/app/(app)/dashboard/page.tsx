@@ -174,15 +174,15 @@ export default async function DashboardPage() {
         <HomeCascade className="relative z-10 flex w-full flex-col gap-4">
           <HomeCascadeItem>
             <div className="grid grid-cols-3 gap-3">
-              <HomeStatCard icon={Flame} value={streak} label={streak === 1 ? "dia de sequência" : "dias de sequência"} />
+              <HomeStatCard icon={Flame} value={streak} label={streak === 1 ? "dia seguido" : "dias seguidos"} />
               <HomeStatCard
                 icon={Trophy}
                 value={rank ? `#${rank.position}` : "-"}
-                label={rank ? "na sua liga" : "ranking"}
+                label={rank ? "na liga" : "ranking"}
                 href="/ranking"
                 metal={rank && rank.position <= 3 && rank.size >= MIN_ROOM_FOR_PODIUM ? (["gold", "silver", "bronze"] as const)[rank.position - 1] : undefined}
               />
-              <HomeStatCard icon={Layers} value={dueReviews} label={dueReviews === 1 ? "revisão pendente" : "revisões pendentes"} href="/flashcards" />
+              <HomeStatCard icon={Layers} value={dueReviews} label={dueReviews === 1 ? "revisão" : "revisões"} href="/flashcards" />
             </div>
           </HomeCascadeItem>
 

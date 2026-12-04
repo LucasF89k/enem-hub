@@ -35,7 +35,7 @@ export function HomeStatCard({
       <span className="mt-3 block truncate text-xl font-semibold leading-none tracking-tight tabular-nums text-foreground">
         {value}
       </span>
-      <span className="mt-1.5 block truncate text-[11px] text-muted-foreground">{label}</span>
+      <span className="mt-1.5 block text-balance text-xs leading-tight text-muted-foreground">{label}</span>
     </>
   )
   const cls = "block min-w-0 rounded-2xl bg-card p-3.5 shadow-hairline transition-colors duration-200 ease-soft"
