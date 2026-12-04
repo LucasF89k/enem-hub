@@ -53,20 +53,44 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       </aside>
 
       {/* Lado do formulário */}
-      <div className="orbit-bg relative flex min-h-screen flex-col items-center justify-center px-4 py-16 lg:min-h-0 lg:bg-transparent lg:px-10">
+      <div className="orbit-bg relative isolate flex min-h-screen flex-col px-4 pb-6 pt-4 lg:min-h-0 lg:items-center lg:justify-center lg:bg-transparent lg:px-10 lg:py-16">
+        {/* Mobile: o mesmo céu Orbit do painel, atrás de tudo */}
+        <div className="orbit-panel absolute inset-0 -z-10 lg:hidden" aria-hidden>
+          <div className="orbit-stars" />
+          <div className="orbit-stars orbit-stars-2" />
+        </div>
+
         {/* Saída sempre visível: o usuário sabe como voltar ao início */}
         <Link
           href="/"
-          className="absolute left-4 top-4 inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground sm:left-6 sm:top-6"
+          className="inline-flex h-10 w-fit items-center gap-2 rounded-full px-3 text-sm text-white/80 transition-colors hover:bg-white/10 hover:text-white lg:absolute lg:left-6 lg:top-6 lg:text-muted-foreground lg:hover:bg-foreground/5 lg:hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
           Início
         </Link>
 
-        <AuthMotion className="opal-glass-card auth-card w-full max-w-[400px] rounded-3xl px-6 pb-6 pt-8 sm:px-7">
-          {/* Logo só no mobile; no desktop ela vive no painel */}
+        {/* Mobile: marca e promessa no topo, sobre a parte clara da luz */}
+        <div className="mx-auto mt-6 w-full max-w-[400px] lg:hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-app.png" alt="Vion" className="mx-auto mb-4 h-20 w-20 object-contain lg:hidden" />
+          <img src="/logo-app.png" alt="Vion" className="h-12 w-12 object-contain" />
+          <p className="mt-5 max-w-[14ch] text-balance text-[30px] font-semibold leading-[1.05] tracking-[-0.03em] text-white">
+            Seu plano para Medicina começa aqui
+          </p>
+          <ul className="mt-4 flex flex-wrap gap-1.5">
+            {HIGHLIGHTS.map(({ icon: Icon, label }) => (
+              <li
+                key={label}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.08] px-2.5 py-1 text-xs font-medium text-white/85 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.1)]"
+              >
+                <Icon className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden />
+                {label.split(" ")[0]}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Formulário: no mobile é um painel de vidro na parte de baixo; no desktop, limpo */}
+        <AuthMotion className="opal-glass-card auth-card mx-auto mt-auto w-full max-w-[400px] rounded-[28px] px-5 pb-5 pt-6 sm:px-7 lg:mt-0">
           {children}
         </AuthMotion>
       </div>
