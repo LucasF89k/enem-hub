@@ -3,16 +3,18 @@ import { redirect } from "next/navigation"
 import { db } from "@/lib/db"
 import { differenceInDays } from "date-fns"
 import { startOfDayBR, addDaysBR } from "@/lib/date-br"
-import { Timer, Repeat, Brain, CalendarDays, Crown, Zap } from "lucide-react"
+import { Flame, Trophy, Layers, Brain, CalendarDays, Crown, Zap } from "lucide-react"
+import { buttonVariants } from "@/components/ui/button"
 import Link from "next/link"
 
 import { detectTrail, getTrailConfig } from "@/lib/trail"
 import { effectiveStreak } from "@/lib/xp"
+import { seasonKey, MIN_ROOM_FOR_PODIUM } from "@/lib/league"
 import { contarRevisoesPendentes } from "@/lib/flashcards-pendentes"
 import { StudyScoreGauge } from "@/components/dashboard/StudyScoreGauge"
-import { MetricPill } from "@/components/dashboard/MetricPill"
-import { StudyNudgeCard } from "@/components/dashboard/StudyNudgeCard"
-import { QuietStatsRow } from "@/components/dashboard/QuietStatsRow"
+import { HomeStatCard } from "@/components/dashboard/HomeStatCard"
+import { HomeLinkCard } from "@/components/dashboard/HomeLinkCard"
+import { HomeCascade, HomeCascadeItem } from "@/components/dashboard/HomeCascade"
 import { TargetInstitutionCard } from "@/components/dashboard/TargetInstitutionCard"
 import { NotasCorteBoard } from "@/components/dashboard/NotasCorteBoard"
 import { ExamCountdown } from "@/components/dashboard/ExamCountdown"
@@ -20,6 +22,60 @@ import { findUniversidade } from "@/constants/universidades"
 import { findCurso } from "@/constants/cursos"
 
 export const metadata = { title: "Dashboard" }
+
+async function getLeagueRank(userId: string) {
+  try {
+    const mine = await db.leagueMembership.findUnique({
+      where: { userId_season: { userId, season: seasonKey() } },
+      select: { roomId: true },
+    })
+    if (!mine) return null
+    const members = await db.leagueMembership.findMany({
+      where: { roomId: mine.roomId },
+      orderBy: { monthlyXP: "desc" },
+      select: { userId: true, monthlyXP: true },
+    })
+    const idx = members.findIndex((m) => m.userId === userId)
+    if (idx < 0) return null
+    return {
+      position: idx + 1,
+      size: members.length,
+      xp: members[idx].monthlyXP,
+      thirdXP: members[2]?.monthlyXP ?? null,
+    }
+  } catch {
+    return null
+  }
+}
+
+async function getLastTopic(userId: string) {
+  try {
+    const last = await db.studySession.findFirst({
+      where: { userId, topicId: { not: null } },
+      orderBy: { date: "desc" },
+      select: { topicId: true, date: true },
+    })
+    if (!last?.topicId) return null
+    const topic = await db.topic.findUnique({
+      where: { id: last.topicId },
+      select: {
+        name: true,
+        slug: true,
+        discipline: { select: { name: true, slug: true, area: { select: { slug: true } } } },
+      },
+    })
+    if (!topic) return null
+    const days = differenceInDays(startOfDayBR(), startOfDayBR(last.date))
+    const when = days <= 0 ? "hoje" : days === 1 ? "ontem" : `há ${days} dias`
+    return {
+      name: topic.name,
+      href: `/study/${topic.discipline.area.slug}/${topic.discipline.slug}/${topic.slug}`,
+      meta: `${topic.discipline.name} · estudado ${when}`,
+    }
+  } catch {
+    return null
+  }
+}
 
 export default async function DashboardPage() {
   const session = await auth()
@@ -63,10 +119,40 @@ export default async function DashboardPage() {
   const dailyGoal = profile?.dailyStudyGoal ?? 120
   const streak = effectiveStreak(profile?.streak ?? 0, profile?.lastStudyDate ?? null)
   const estimatedScore = profile?.estimatedScore ?? 0
-  const daysUntilExam = profile?.examDate
-    ? Math.max(0, differenceInDays(profile.examDate, new Date()))
-    : null
   const trailConfig = getTrailConfig(detectTrail(profile?.examDate))
+
+
+  // Contexto pessoal (somente leitura): posição na liga do mês e último tópico estudado.
+  const [rank, lastTopic] = await Promise.all([getLeagueRank(userId), getLastTopic(userId)])
+  let incentive: { title: string; meta: string } | null = null
+  if (rank && rank.size >= MIN_ROOM_FOR_PODIUM) {
+    if (rank.position === 1) incentive = { title: "Você lidera a liga", meta: "Defenda o topo até o fim do mês" }
+    else if (rank.position <= 3)
+      incentive = { title: `Você está em ${rank.position}º lugar`, meta: "Defenda o pódio até o fim do mês" }
+    else if (rank.thirdXP !== null)
+      incentive = {
+        title: `Faltam ${Math.max(1, rank.thirdXP - rank.xp + 1)} XP para o pódio`,
+        meta: `Você está em ${rank.position}º de ${rank.size} na sua liga`,
+      }
+  }
+
+  const cta =
+    dueReviews > 0
+      ? {
+          href: "/flashcards",
+          icon: Brain,
+          label: "Revisar agora",
+          hint: `${dueReviews} card${dueReviews === 1 ? "" : "s"} esperando revisão hoje`,
+        }
+      : {
+          href: "/planner",
+          icon: CalendarDays,
+          label: "Ver plano de estudos",
+          hint:
+            minutesToday < dailyGoal
+              ? `Faltam ${dailyGoal - minutesToday} min para bater sua meta de hoje`
+              : "Meta batida! Que tal adiantar amanhã?",
+        }
 
   const curso = findCurso(profile?.targetCourse) ?? findCurso("medicina")!
   const selectedUniId = findUniversidade(profile?.targetInstitution)?.id ?? null
@@ -85,47 +171,43 @@ export default async function DashboardPage() {
           <StudyScoreGauge minutes={minutesToday} goalMinutes={dailyGoal} label="Meta de estudo hoje" />
         </div>
 
-        <div
-          className="opal-enter relative z-10 flex w-full items-start justify-center gap-4"
-          style={{ animationDelay: "140ms" }}
-        >
-          <MetricPill icon={Timer} value={`${minutesToday}m`} label="Foco" />
-          <MetricPill icon={Repeat} value={streak} label="Consistência" />
-          <MetricPill icon={Brain} value={dueReviews} label="Revisão" />
-        </div>
+        <HomeCascade className="relative z-10 flex w-full flex-col gap-4">
+          <HomeCascadeItem>
+            <div className="grid grid-cols-3 gap-3">
+              <HomeStatCard icon={Flame} value={streak} label={streak === 1 ? "dia seguido" : "dias seguidos"} />
+              <HomeStatCard
+                icon={Trophy}
+                value={rank ? `#${rank.position}` : "-"}
+                label={rank ? "na liga" : "ranking"}
+                href="/ranking"
+                metal={rank && rank.position <= 3 && rank.size >= MIN_ROOM_FOR_PODIUM ? (["gold", "silver", "bronze"] as const)[rank.position - 1] : undefined}
+              />
+              <HomeStatCard icon={Layers} value={dueReviews} label={dueReviews === 1 ? "revisão" : "revisões"} href="/flashcards" />
+            </div>
+          </HomeCascadeItem>
 
-        <div className="opal-enter relative z-10 mt-6 w-full" style={{ animationDelay: "210ms" }}>
-          {dueReviews > 0 ? (
-            <StudyNudgeCard
-              icon={Brain}
-              eyebrow="Flashcards"
-              title="Hora de revisar"
-              description={`Você tem ${dueReviews} card${dueReviews === 1 ? "" : "s"} esperando revisão hoje.`}
-              ctaLabel="Revisar agora"
-              href="/flashcards"
-            />
-          ) : minutesToday < dailyGoal ? (
-            <StudyNudgeCard
-              icon={CalendarDays}
-              eyebrow="Plano de hoje"
-              title="Continue firme"
-              description={`Faltam ${Math.max(0, dailyGoal - minutesToday)} min pra bater sua meta de hoje.`}
-              ctaLabel="Ver plano de estudos"
-              href="/planner"
-            />
-          ) : (
-            <StudyNudgeCard
-              icon={CalendarDays}
-              eyebrow="Plano de hoje"
-              title="Meta batida!"
-              description="Você já estudou o suficiente hoje. Que tal adiantar amanhã?"
-              ctaLabel="Ver plano de estudos"
-              href="/planner"
-            />
+          {incentive && (
+            <HomeCascadeItem>
+              <HomeLinkCard href="/ranking" eyebrow="Ranking da liga" title={incentive.title} meta={incentive.meta} titleClassName="text-base" />
+            </HomeCascadeItem>
           )}
-        </div>
 
-        <div className="my-8 h-px w-full bg-border" />
+          <HomeCascadeItem className="mt-2">
+            <Link href={cta.href} className={buttonVariants({ size: "lg", className: "w-full" })}>
+              <cta.icon strokeWidth={1.75} />
+              {cta.label}
+            </Link>
+            <p className="mt-2 text-center text-xs text-muted-foreground">{cta.hint}</p>
+          </HomeCascadeItem>
+
+          {lastTopic && (
+            <HomeCascadeItem className="mt-2">
+              <HomeLinkCard href={lastTopic.href} eyebrow="Continue de onde parou" title={lastTopic.name} meta={lastTopic.meta} />
+            </HomeCascadeItem>
+          )}
+        </HomeCascade>
+
+        <div className="my-10 h-px w-full bg-border" />
 
         {/* Contador regressivo do ENEM, com a trilha embutida.
             Antes tinha max-w-[360px] enquanto os cards vizinhos são w-full,
@@ -139,13 +221,7 @@ export default async function DashboardPage() {
           />
         </div>
 
-        <div className="opal-enter mt-8 w-full" style={{ animationDelay: "350ms" }}>
-          <QuietStatsRow
-            streak={streak}
-            estimatedScore={estimatedScore}
-            daysUntilExam={daysUntilExam}
-          />
-        </div>
+        <div className="h-8" />
 
         <div className="opal-enter w-full" style={{ animationDelay: "420ms" }}>
           <TargetInstitutionCard
