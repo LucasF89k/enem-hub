@@ -1,27 +1,20 @@
 "use client"
 
-import { useMemo, useState, useTransition } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { CheckCircle2, XCircle, ChevronDown, Zap, RotateCcw, HelpCircle, Shuffle, Wrench } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { answerQuestion } from "@/app/actions/question.actions"
+import { answerQuestion, carregarQuestoes } from "@/app/actions/question.actions"
+import { QuestionImages } from "@/components/study/QuestionImages"
+import { LOTE_QUESTOES } from "@/constants/questoes"
+import type { QuestaoTopico } from "@/lib/questoes-topico"
 import { StreakFlameOverlay } from "@/components/study/StreakFlameOverlay"
 
-interface Option {
+export interface QuestionIndexItem {
   id: string
-  letter: string
-  text: string
-}
-export interface InlineQuestion {
-  id: string
-  statement: string
   difficulty: string
-  images: string[]
-  explanation: string
-  correctId: string | null
-  options: Option[]
 }
 
 const DIFFICULTY_LABEL: Record<string, string> = {
@@ -37,7 +30,14 @@ const DIFFICULTY_CLASS: Record<string, string> = {
   VERY_HARD: "border-primary/40 bg-primary/15 text-primary",
 }
 
+/** Quantas questões à frente precisam estar carregadas; faltando uma, pede o próximo lote. */
+const ANTECEDENCIA = 3
+
 type Filter = "all" | "EASY" | "MEDIUM" | "HARD" | "shuffle" | "wrong"
+
+function segundosDesde(inicio: number): number {
+  return Math.round((Date.now() - inicio) / 1000)
+}
 
 function shuffleArr<T>(arr: T[]): T[] {
   const a = [...arr]
@@ -106,11 +106,13 @@ function FilterBar({
 }
 
 export function TopicQuestionsInline({
-  questions,
+  questionIndex: questions,
+  initialQuestions,
   wrongIds = [],
   pendingQuestionsCount = 0,
 }: {
-  questions: InlineQuestion[]
+  questionIndex: QuestionIndexItem[]
+  initialQuestions: QuestaoTopico[]
   wrongIds?: string[]
   /** questões do tópico que existem mas foram filtradas por falta de gabarito */
   pendingQuestionsCount?: number
@@ -156,6 +158,37 @@ export function TopicQuestionsInline({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [questions, filter, shuffleSeed, wrongSet])
 
+  const [loaded, setLoaded] = useState(() => new Map(initialQuestions.map((x) => [x.id, x])))
+  const [loadError, setLoadError] = useState(false)
+  const loadingIds = useRef(new Set<string>())
+
+  // Carrega os textos em lotes, um pouco antes de o aluno chegar neles.
+  const carregarLote = useCallback(async () => {
+    const precisa = active
+      .slice(index, index + ANTECEDENCIA)
+      .some((x) => !loaded.has(x.id) && !loadingIds.current.has(x.id))
+    if (!precisa) return
+    const ids = active
+      .slice(index, index + LOTE_QUESTOES)
+      .map((x) => x.id)
+      .filter((id) => !loaded.has(id) && !loadingIds.current.has(id))
+    ids.forEach((id) => loadingIds.current.add(id))
+    try {
+      const novas = await carregarQuestoes(ids)
+      if (novas.length > 0) setLoaded((m) => new Map([...m, ...novas.map((x) => [x.id, x] as const)]))
+      // Questão que saiu do ar depois do índice em cache: não volta na resposta.
+      setLoadError(novas.length < ids.length)
+    } catch {
+      setLoadError(true)
+    } finally {
+      ids.forEach((id) => loadingIds.current.delete(id))
+    }
+  }, [active, index, loaded])
+
+  useEffect(() => {
+    void carregarLote()
+  }, [carregarLote])
+
   function resetProgress() {
     setIndex(0)
     setSelectedId(null)
@@ -188,11 +221,11 @@ export function TopicQuestionsInline({
   }
 
   const finished = index >= active.length
-  const q = finished ? null : active[index]
+  const q = finished ? null : loaded.get(active[index].id)
 
   function handleConfirm() {
     if (!q || !selectedId || confirmed || isPending) return
-    const secs = Math.round((Date.now() - startTime) / 1000)
+    const secs = segundosDesde(startTime)
     startTransition(async () => {
       try {
         const res = await answerQuestion(q.id, selectedId, secs)
@@ -269,6 +302,25 @@ export function TopicQuestionsInline({
     )
   }
 
+  if (!q) {
+    return (
+      <div className="space-y-4">
+        <FilterBar filter={filter} counts={counts} onChangeFilter={changeFilter} />
+        <div className="flex flex-col items-center gap-3 py-10 text-center" role="status">
+          <p className="text-sm text-muted-foreground">
+            {loadError ? "Não foi possível carregar esta questão." : "Carregando questão…"}
+          </p>
+          {loadError && (
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={() => void carregarLote()}>Tentar de novo</Button>
+              <Button variant="outline" onClick={next}>Pular</Button>
+            </div>
+          )}
+        </div>
+      </div>
+    )
+  }
+
   function optionClass(optId: string) {
     if (!confirmed) {
       return optId === selectedId
@@ -313,9 +365,9 @@ export function TopicQuestionsInline({
               {correctCount}/{answeredCount} certas
             </span>
           )}
-          {q!.difficulty && (
-            <Badge variant="outline" className={cn("text-[10px]", DIFFICULTY_CLASS[q!.difficulty] ?? "")}>
-              {DIFFICULTY_LABEL[q!.difficulty] ?? q!.difficulty}
+          {q.difficulty && (
+            <Badge variant="outline" className={cn("text-[10px]", DIFFICULTY_CLASS[q.difficulty] ?? "")}>
+              {DIFFICULTY_LABEL[q.difficulty] ?? q.difficulty}
             </Badge>
           )}
         </div>
@@ -328,19 +380,12 @@ export function TopicQuestionsInline({
       </div>
 
       {/* Enunciado */}
-      <p className="whitespace-pre-line text-[15px] leading-relaxed text-foreground">{q!.statement}</p>
-      {q!.images?.length > 0 && (
-        <div className="space-y-2">
-          {q!.images.map((src, i) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={i} src={src} alt="" className="max-h-72 w-full rounded-lg border object-contain" />
-          ))}
-        </div>
-      )}
+      <p className="whitespace-pre-line text-[15px] leading-relaxed text-foreground">{q.statement}</p>
+      <QuestionImages images={q.images} />
 
       {/* Alternativas */}
       <div className="space-y-2">
-        {q!.options.map((opt) => (
+        {q.options.map((opt) => (
           <button
             key={opt.id}
             onClick={() => !confirmed && setSelectedId(opt.id)}

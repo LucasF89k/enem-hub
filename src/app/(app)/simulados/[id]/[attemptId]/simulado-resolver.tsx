@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
+import { QuestionImages } from "@/components/study/QuestionImages"
 import { saveAnswer, toggleMarkForReview, finalizeSimulado } from "@/app/actions/simulado.actions"
 import { Flag, ChevronLeft, ChevronRight, CheckCircle2, Loader2, Menu, X } from "lucide-react"
 
@@ -355,19 +356,7 @@ export function SimuladoResolver({
                 {currentQuestion.statement}
               </div>
 
-              {currentQuestion.images.length > 0 && (
-                <div className="space-y-2">
-                  {currentQuestion.images.map((url, idx) => (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      key={idx}
-                      src={url}
-                      alt={`Imagem ${idx + 1} da questão`}
-                      className="rounded-lg max-h-64 object-contain"
-                    />
-                  ))}
-                </div>
-              )}
+              <QuestionImages images={currentQuestion.images} />
 
               {/* Options */}
               <div className="space-y-2">
