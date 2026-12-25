@@ -19,6 +19,7 @@ const dbMock = vi.hoisted(() => ({
   note: { findMany: vi.fn() },
   videoWatched: { findMany: vi.fn() },
   userAchievement: { findMany: vi.fn() },
+  flashcard: { deleteMany: vi.fn() },
   flashcardDeck: { deleteMany: vi.fn() },
   $transaction: vi.fn(),
 }))
@@ -46,7 +47,7 @@ const leiturasDeDados = () => [
   dbMock.videoWatched.findMany,
   dbMock.userAchievement.findMany,
 ]
-const escritas = () => [dbMock.user.delete, dbMock.flashcardDeck.deleteMany, dbMock.$transaction]
+const escritas = () => [dbMock.user.delete, dbMock.flashcard.deleteMany, dbMock.flashcardDeck.deleteMany, dbMock.$transaction]
 
 function todosOsMocksDoBanco() {
   return [dbMock.user.findUnique, ...leiturasDeDados(), ...escritas()]
@@ -61,6 +62,7 @@ beforeEach(() => {
   )
   for (const fn of leiturasDeDados()) fn.mockResolvedValue([])
   dbMock.userProfile.findUnique.mockResolvedValue({ userId: "u1" })
+  dbMock.flashcard.deleteMany.mockResolvedValue({ count: 0 })
   dbMock.flashcardDeck.deleteMany.mockResolvedValue({ count: 0 })
   dbMock.user.delete.mockResolvedValue({ id: "u1" })
   dbMock.$transaction.mockImplementation((ops: Promise<unknown>[]) => Promise.all(ops))
@@ -152,16 +154,23 @@ describe("exportarMeusDados", () => {
 })
 
 describe("excluirMinhaConta", () => {
-  it("com a senha certa apaga só os decks privados do usuário e o próprio usuário, numa transação", async () => {
+  it("com a senha certa apaga só os cards e decks privados do usuário e o próprio usuário, numa transação", async () => {
     const r = await excluirMinhaConta(SENHA)
 
     expect(r).toEqual({ success: true })
+    // Os cards saem antes do deck: órfãos (SetNull), ficariam visíveis para todos.
+    expect(dbMock.flashcard.deleteMany).toHaveBeenCalledWith({
+      where: { deck: { is: { userId: "u1", isPublic: false } } },
+    })
+    expect(dbMock.flashcard.deleteMany.mock.invocationCallOrder[0]).toBeLessThan(
+      dbMock.flashcardDeck.deleteMany.mock.invocationCallOrder[0],
+    )
     expect(dbMock.flashcardDeck.deleteMany).toHaveBeenCalledTimes(1)
     expect(dbMock.flashcardDeck.deleteMany).toHaveBeenCalledWith({ where: { userId: "u1", isPublic: false } })
     expect(dbMock.user.delete).toHaveBeenCalledTimes(1)
     expect(dbMock.user.delete).toHaveBeenCalledWith({ where: { id: "u1" } })
     expect(dbMock.$transaction).toHaveBeenCalledTimes(1)
-    expect(dbMock.$transaction.mock.calls[0][0]).toHaveLength(2)
+    expect(dbMock.$transaction.mock.calls[0][0]).toHaveLength(3)
   })
 
   it("nunca toca em dados de outro userId", async () => {
@@ -171,10 +180,11 @@ describe("excluirMinhaConta", () => {
 
     const wheres = [
       ...dbMock.user.findUnique.mock.calls,
+      ...dbMock.flashcard.deleteMany.mock.calls,
       ...dbMock.flashcardDeck.deleteMany.mock.calls,
       ...dbMock.user.delete.mock.calls,
     ].map(([args]) => JSON.stringify(args.where))
-    expect(wheres.length).toBe(3)
+    expect(wheres.length).toBe(4)
     for (const w of wheres) {
       expect(w).toContain('"u2"')
       expect(w).not.toContain('"u1"')

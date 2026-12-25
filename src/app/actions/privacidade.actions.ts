@@ -151,6 +151,9 @@ export async function excluirMinhaConta(
 
   try {
     await db.$transaction([
+      // Os cards vão antes do deck: a relação card -> deck também é SetNull, e
+      // um card pessoal sem deck passaria a valer como card público do banco.
+      db.flashcard.deleteMany({ where: { deck: { is: { userId, isPublic: false } } } }),
       // Decks privados: sem isso ficariam órfãos (SetNull), ou seja, dado da
       // pessoa sobrevivendo à exclusão da conta.
       db.flashcardDeck.deleteMany({ where: { userId, isPublic: false } }),

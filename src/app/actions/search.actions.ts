@@ -2,6 +2,7 @@
 
 import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
+import { cardsVisiveis } from "@/lib/flashcards-visiveis"
 
 export interface SearchResult {
   id: string
@@ -64,9 +65,14 @@ export async function searchAll(query: string): Promise<SearchResult[]> {
 
     db.flashcard.findMany({
       where: {
-        OR: [
-          { front: { contains: q, mode: "insensitive" } },
-          { back: { contains: q, mode: "insensitive" } },
+        AND: [
+          cardsVisiveis(userId),
+          {
+            OR: [
+              { front: { contains: q, mode: "insensitive" } },
+              { back: { contains: q, mode: "insensitive" } },
+            ],
+          },
         ],
       },
       select: {
