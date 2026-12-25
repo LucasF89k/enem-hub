@@ -90,6 +90,14 @@ model Subscription {
   @@index([abacateSubscriptionId])
 }
 
+/// Eventos de webhook da AbacatePay já processados (o id é o do evento).
+/// Impede que um reenvio do mesmo evento estenda o período de novo.
+model WebhookEvento {
+  id         String   @id
+  evento     String
+  recebidoEm DateTime @default(now())
+}
+
 model PasswordResetToken {
   id        String   @id @default(cuid())
   email     String

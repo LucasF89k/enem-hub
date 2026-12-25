@@ -57,3 +57,11 @@ export function detectarPlano(ids: IdsEventoAbacate, produtos: ProdutosAbacate):
   if (externalId?.includes("PRO_ANUAL")) return PlanoTipo.PRO_ANUAL
   return PlanoTipo.PRO_MENSAL
 }
+
+/**
+ * Recupera o id do usuário do externalId que o app gera ao criar o checkout
+ * (`${userId}_${planoId}_${timestamp}`). Null se não estiver nesse formato.
+ */
+export function usuarioDoExternalId(externalId: string | null): string | null {
+  return externalId?.match(/^(.+)_PRO_(?:MENSAL|ANUAL)_\d+$/)?.[1] ?? null
+}

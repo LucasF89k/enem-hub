@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { verificarWebhookAbacate, ABACATE_PRODUTOS } from "@/lib/abacatepay"
-import { extrairIdsEvento, detectarPlano as planoPorProduto } from "@/lib/abacatepay-webhook"
-import { PlanoTipo, AssinaturaStatus } from "@prisma/client"
+import { extrairIdsEvento, usuarioDoExternalId, detectarPlano as planoPorProduto } from "@/lib/abacatepay-webhook"
+import { Prisma, PlanoTipo, AssinaturaStatus } from "@prisma/client"
 
 // Não parsear o body automaticamente — precisamos do raw para verificar HMAC
 export const dynamic = "force-dynamic"
@@ -42,10 +42,20 @@ export async function POST(req: NextRequest) {
 
   const evento = payload as EventoWebhook
 
-  // Os updates abaixo são idempotentes: a AbacatePay pode reenviar o mesmo
-  // evento (mesmo evento.id) sem efeito colateral.
+  // A AbacatePay pode reenviar o mesmo evento (mesmo evento.id). O id é gravado
+  // na mesma transação que muda a assinatura: se algo falhar, os dois são
+  // desfeitos e o reenvio processa de novo; se deu certo, o reenvio é ignorado.
   try {
-    await processarEvento(evento)
+    await db.$transaction(async (tx) => {
+      if (evento.id) {
+        const { count } = await tx.webhookEvento.createMany({
+          data: [{ id: evento.id, evento: evento.event }],
+          skipDuplicates: true,
+        })
+        if (count === 0) return
+      }
+      await processarEvento(tx, evento)
+    })
   } catch (err) {
     console.error("[webhook abacatepay]", evento.event, err)
     // Retorna 500 para o AbacatePay retentar
@@ -55,29 +65,53 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({ ok: true })
 }
 
-async function localizarSubscription(data: NonNullable<EventoWebhook["data"]>) {
+async function localizarSubscription(tx: Prisma.TransactionClient, data: NonNullable<EventoWebhook["data"]>) {
   const { subscriptionId, checkoutId } = extrairIdsEvento(data)
   const ids = [subscriptionId, checkoutId].filter((v): v is string => !!v)
   if (ids.length) {
-    const sub = await db.subscription.findFirst({
+    const sub = await tx.subscription.findFirst({
       where: { abacateSubscriptionId: { in: ids } },
     })
     if (sub) return sub
   }
   if (data.customer?.id) {
-    return db.subscription.findFirst({
+    return tx.subscription.findFirst({
       where: { abacateCustomerId: data.customer.id },
     })
   }
   return null
 }
 
-async function processarEvento(evento: EventoWebhook) {
+/**
+ * Pagamento confirmado sem assinatura local correspondente: o id guardado é
+ * trocado quando o aluno abre outro checkout, então a renovação da assinatura
+ * antiga não casa mais. O externalId do checkout diz de quem é o pagamento.
+ */
+async function assinaturaPeloExternalId(
+  tx: Prisma.TransactionClient,
+  data: NonNullable<EventoWebhook["data"]>,
+) {
+  const userId = usuarioDoExternalId(extrairIdsEvento(data).externalId)
+  if (!userId) return null
+  const usuario = await tx.user.findUnique({ where: { id: userId }, select: { id: true } })
+  if (!usuario) return null
+  return tx.subscription.upsert({ where: { userId }, create: { userId }, update: {} })
+}
+
+async function processarEvento(tx: Prisma.TransactionClient, evento: EventoWebhook) {
   const { event, data } = evento
   if (!data?.subscription?.id && !data?.checkout?.id) return
 
-  const sub = await localizarSubscription(data)
-  if (!sub) return
+  const pagamento = event === "subscription.completed" || event === "subscription.renewed"
+  const sub =
+    (await localizarSubscription(tx, data)) ??
+    (pagamento ? await assinaturaPeloExternalId(tx, data) : null)
+  if (!sub) {
+    // Dinheiro recebido sem dono: falha de propósito, para a AbacatePay reenviar
+    // e o caso aparecer nos logs, em vez de o aluno pagar e ficar sem acesso.
+    if (pagamento) throw new Error(`Pagamento sem usuário correspondente (evento ${evento.id})`)
+    return
+  }
 
   // Guarda o ID real da assinatura (subs_...), usado depois para cancelar.
   const subscriptionId = data.subscription?.id ?? sub.abacateSubscriptionId
@@ -87,7 +121,7 @@ async function processarEvento(evento: EventoWebhook) {
     case "subscription.renewed": {
       const plano = detectarPlano(data)
 
-      await db.subscription.update({
+      await tx.subscription.update({
         where: { id: sub.id },
         data: {
           plano,
@@ -104,14 +138,14 @@ async function processarEvento(evento: EventoWebhook) {
       // NEXT_CYCLE: o cliente já pagou o ciclo atual e mantém o acesso até
       // periodoFim (a própria checagem de periodoFim encerra o Pro depois).
       if (data.subscription?.cancelPolicy === "NEXT_CYCLE") {
-        await db.subscription.update({
+        await tx.subscription.update({
           where: { id: sub.id },
           data: { canceladoEm: new Date(), abacateSubscriptionId: subscriptionId },
         })
         break
       }
 
-      await db.subscription.update({
+      await tx.subscription.update({
         where: { id: sub.id },
         data: {
           plano: PlanoTipo.FREE,
