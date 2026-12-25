@@ -8,7 +8,10 @@ import { FavoriteButton } from "@/components/study/FavoriteButton"
 import { TopicTabs } from "./topic-tabs"
 import { FavoriteType } from "@prisma/client"
 import { getTopicVideos } from "@/app/actions/video.actions"
-import { resolveWikiLinks } from "@/lib/wiki-links"
+import { getTopicoCompartilhado } from "@/lib/topico"
+import { lerQuestoes } from "@/lib/questoes-topico"
+import { LOTE_QUESTOES } from "@/constants/questoes"
+import { cardsVisiveis } from "@/lib/flashcards-visiveis"
 import { contarRevisoesPendentes } from "@/lib/flashcards-pendentes"
 
 export async function generateMetadata({
@@ -17,10 +20,7 @@ export async function generateMetadata({
   params: Promise<{ areaSlug: string; disciplineSlug: string; topicSlug: string }>
 }) {
   const { topicSlug } = await params
-  const topic = await db.topic.findUnique({
-    where: { slug: topicSlug },
-    select: { name: true },
-  })
+  const topic = await getTopicoCompartilhado(topicSlug)
   return { title: topic ? `${topic.name} · Vion` : "Tópico" }
 }
 
@@ -41,32 +41,7 @@ export default async function TopicPage({
   const { tab } = await searchParams
   const defaultTab = tab && VALID_TABS.includes(tab) ? tab : "teoria"
 
-  const topic = await db.topic.findUnique({
-    where: { slug: topicSlug },
-    include: {
-      discipline: {
-        include: { area: { select: { name: true, slug: true } } },
-      },
-      contents: { take: 1, orderBy: { importance: "desc" } },
-      flashcards: {
-        select: { id: true, front: true, type: true, tags: true },
-        orderBy: { createdAt: "asc" },
-      },
-      questions: {
-        select: {
-          id: true,
-          statement: true,
-          difficulty: true,
-          images: true,
-          explanation: true,
-          correctId: true,
-          options: { orderBy: { order: "asc" }, select: { id: true, letter: true, text: true } },
-        },
-        orderBy: [{ difficulty: "asc" }, { createdAt: "asc" }],
-        take: 60,
-      },
-    },
-  })
+  const topic = await getTopicoCompartilhado(topicSlug)
 
   if (
     !topic ||
@@ -76,60 +51,29 @@ export default async function TopicPage({
     notFound()
   }
 
-  const content = topic.contents[0] ?? null
-
-  // Resolve links internos ([[slug|texto]]) do corpo teórico → âncoras azuis
-  const resolvedBody = content ? await resolveWikiLinks(content.body) : ""
-
-  // Videos for this topic
-  const videos = await getTopicVideos(topic.id)
-
-  // Pending flashcard reviews for this topic
-  const pendingReviews = await contarRevisoesPendentes(userId, { topicId: topic.id })
-
-  // Is this topic favorited?
-  const favorite = await db.favorite.findUnique({
-    where: {
-      userId_type_itemId: {
-        userId,
-        type: FavoriteType.CONTENT,
-        itemId: topic.id,
-      },
-    },
-  })
+  // Tudo que falta é independente entre si: uma ida ao banco em vez de seis em fila.
+  const [videos, pendingReviews, favorite, flashcards, initialQuestions, answers] = await Promise.all([
+    getTopicVideos(topic.id),
+    contarRevisoesPendentes(userId, { AND: [{ topicId: topic.id }, cardsVisiveis(userId)] }),
+    db.favorite.findUnique({
+      where: { userId_type_itemId: { userId, type: FavoriteType.CONTENT, itemId: topic.id } },
+      select: { id: true },
+    }),
+    db.flashcard.findMany({
+      where: { AND: [{ topicId: topic.id }, cardsVisiveis(userId)] },
+      select: { id: true, front: true, type: true, tags: true },
+      orderBy: { createdAt: "asc" },
+    }),
+    lerQuestoes(topic.questionIndex.slice(0, LOTE_QUESTOES).map((q) => q.id)),
+    // Última resposta do aluno em cada questão do tópico (filtro "Revisar erradas").
+    db.userQuestion.findMany({
+      where: { userId, question: { topicId: topic.id } },
+      orderBy: { answeredAt: "desc" },
+      select: { questionId: true, isCorrect: true },
+    }),
+  ])
   const isFavorited = favorite !== null
 
-  const flashcards = topic.flashcards.map((f) => ({
-    id: f.id,
-    front: f.front,
-    type: f.type as string,
-    tags: f.tags,
-  }))
-
-  // Questões sem gabarito cadastrado (`correctId` nulo, tipicamente as que
-  // dependem de uma imagem/gráfico do PDF original ainda não extraída) ficam
-  // FORA da lista interativa: sem gabarito não dá pra corrigir a resposta do
-  // aluno, e um "sempre errado" silencioso é pior que não aparecer. O total
-  // some pra `pendingCount`, que vira um aviso de manutenção na tela.
-  const questoesComGabarito = topic.questions.filter((q) => q.correctId !== null)
-  const pendingCount = topic.questions.length - questoesComGabarito.length
-
-  const questions = questoesComGabarito.map((q) => ({
-    id: q.id,
-    statement: q.statement,
-    difficulty: q.difficulty as string,
-    images: q.images,
-    explanation: q.explanation,
-    correctId: q.correctId,
-    options: q.options.map((o) => ({ id: o.id, letter: o.letter, text: o.text })),
-  }))
-
-  // Questões que o usuário já errou (última resposta incorreta) → filtro "Revisar erradas"
-  const answers = await db.userQuestion.findMany({
-    where: { userId, questionId: { in: questions.map((q) => q.id) } },
-    orderBy: { answeredAt: "desc" },
-    select: { questionId: true, isCorrect: true },
-  })
   const latestByQ = new Map<string, boolean>()
   for (const a of answers) if (!latestByQ.has(a.questionId)) latestByQ.set(a.questionId, a.isCorrect)
   const wrongIds = [...latestByQ.entries()].filter(([, ok]) => !ok).map(([id]) => id)
@@ -187,19 +131,11 @@ export default async function TopicPage({
         topicId={topic.id}
         topicName={topic.name}
         defaultTab={defaultTab}
-        content={content ? {
-          id: content.id,
-          summary: content.summary,
-          body: resolvedBody,
-          keyConcepts: content.keyConcepts,
-          tips: content.tips,
-          formulas: content.formulas,
-          tricks: content.tricks,
-          readTime: content.readTime,
-        } : null}
+        content={topic.content}
         flashcards={flashcards}
-        questions={questions}
-        pendingQuestionsCount={pendingCount}
+        questionIndex={topic.questionIndex}
+        initialQuestions={initialQuestions}
+        pendingQuestionsCount={topic.pendingCount}
         wrongIds={wrongIds}
         pendingReviews={pendingReviews}
         videos={videos}

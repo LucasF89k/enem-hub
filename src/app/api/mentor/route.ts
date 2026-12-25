@@ -9,6 +9,7 @@ import { findUniversidade } from '@/constants/universidades'
 import { rateLimit } from '@/lib/rate-limit'
 import { PlanoTipo } from '@prisma/client'
 import { effectiveStreak } from '@/lib/xp'
+import { cardsVisiveis } from '@/lib/flashcards-visiveis'
 
 const LIMITE_MENTOR_FREE = 5 // perguntas por dia no plano grátis
 
@@ -144,7 +145,7 @@ export async function POST(req: NextRequest) {
       // Flashcards que já existem neste tópico, para o Mentor NÃO repetir.
       topicId
         ? db.flashcard.findMany({
-            where: { topicId },
+            where: { AND: [{ topicId }, cardsVisiveis(session.user.id)] },
             select: { front: true },
             take: 60,
           }).catch(() => [])

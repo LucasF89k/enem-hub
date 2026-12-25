@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import { db } from "@/lib/db"
+import { cardsVisiveis } from "@/lib/flashcards-visiveis"
 import { FlashcardReviewScreen, type ReviewCard } from "./flashcard-review-screen"
 import {
   FlashcardFilterScreen,
@@ -43,6 +44,7 @@ export default async function ReviewPage({
 
   const hasScope = deckFilter || topicFilter || disciplineFilter
   const flashcardWhere = {
+    ...cardsVisiveis(userId),
     ...(deckFilter ? { deckId: deckFilter } : {}),
     ...(topicFilter ? { topicId: topicFilter } : {}),
     ...(disciplineFilter ? { topic: { disciplineId: disciplineFilter } } : {}),

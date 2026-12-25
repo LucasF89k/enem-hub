@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import { db } from "@/lib/db"
+import { cardsVisiveis } from "@/lib/flashcards-visiveis"
 import { contarRevisoesPendentes } from "@/lib/flashcards-pendentes"
 import Link from "next/link"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -42,7 +43,7 @@ export default async function FlashcardsPage() {
   // Árvore Matéria (disciplina) → Conteúdo (tópico) a partir dos cards com topicId
   const topicCounts = await db.flashcard.groupBy({
     by: ["topicId"],
-    where: { topicId: { not: null } },
+    where: { AND: [{ topicId: { not: null } }, cardsVisiveis(userId)] },
     _count: { _all: true },
   })
   const countByTopic = new Map(topicCounts.map((t) => [t.topicId as string, t._count._all]))

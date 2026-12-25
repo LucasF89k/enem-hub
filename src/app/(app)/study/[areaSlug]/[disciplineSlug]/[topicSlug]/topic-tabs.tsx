@@ -21,7 +21,8 @@ import {
 import Link from "next/link"
 import { VideoList } from "@/components/study/VideoList"
 import { CreateFlashcardDialog } from "@/components/flashcards/CreateFlashcardDialog"
-import { TopicQuestionsInline, type InlineQuestion } from "@/components/study/TopicQuestionsInline"
+import { TopicQuestionsInline, type QuestionIndexItem } from "@/components/study/TopicQuestionsInline"
+import type { QuestaoTopico } from "@/lib/questoes-topico"
 import { XpBadge } from "@/components/gamification/XpBadge"
 import type { VideoWithWatched } from "@/app/actions/video.actions"
 
@@ -75,7 +76,10 @@ interface Props {
   topicName: string
   content: TopicContent | null
   flashcards: TopicFlashcard[]
-  questions: InlineQuestion[]
+  /** todas as questões com gabarito do tópico (só id e dificuldade) */
+  questionIndex: QuestionIndexItem[]
+  /** primeiro lote já carregado; o resto vem sob demanda */
+  initialQuestions: QuestaoTopico[]
   /** questões do tópico que existem mas ficaram de fora (sem gabarito ainda) */
   pendingQuestionsCount?: number
   wrongIds?: string[]
@@ -84,7 +88,7 @@ interface Props {
   defaultTab?: string
 }
 
-export function TopicTabs({ topicId, topicName, content, flashcards, questions, pendingQuestionsCount, wrongIds, pendingReviews, videos, defaultTab }: Props) {
+export function TopicTabs({ topicId, topicName, content, flashcards, questionIndex, initialQuestions, pendingQuestionsCount, wrongIds, pendingReviews, videos, defaultTab }: Props) {
   return (
     <Tabs defaultValue={defaultTab ?? "teoria"}>
       <StudyTimer />
@@ -97,7 +101,7 @@ export function TopicTabs({ topicId, topicName, content, flashcards, questions, 
             { v: "teoria", label: "Teoria", n: 0 },
             { v: "resumo", label: "Resumo", n: 0 },
             { v: "flashcards", label: "Flashcards", n: flashcards.length },
-            { v: "questoes", label: "Questões", n: questions.length },
+            { v: "questoes", label: "Questões", n: questionIndex.length },
             { v: "videos", label: "Vídeos", n: videos.length },
           ].map((t) => (
             <TabsTrigger
@@ -300,7 +304,7 @@ export function TopicTabs({ topicId, topicName, content, flashcards, questions, 
 
       {/* ── Questões (respondidas aqui mesmo) ── */}
       <TabsContent value="questoes" className="mt-3 space-y-3">
-        <TopicQuestionsInline questions={questions} wrongIds={wrongIds} pendingQuestionsCount={pendingQuestionsCount} />
+        <TopicQuestionsInline questionIndex={questionIndex} initialQuestions={initialQuestions} wrongIds={wrongIds} pendingQuestionsCount={pendingQuestionsCount} />
       </TabsContent>
 
       {/* ── Vídeos ── */}
