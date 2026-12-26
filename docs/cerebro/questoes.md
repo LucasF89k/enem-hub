@@ -11,13 +11,15 @@
 
 ## Conferido com folha oficial
 
-ENEM 2009–2023, ENEM PPL 2009–2025, UERJ 2014–2024, Exato 2024–2026.1, UNESP 2018–2024 (2023 com a 2ª fase), FAMERP 2015–2026, Unifesp 2017–2020, Einstein 2021, FAMEMA 2024–2026, UFT 2012–2024, UNICEUB 2021/1, 2022/1 e 2022/2.
+ENEM 2009–2023, ENEM PPL 2009–2025, UERJ 2014–2024, Exato 2024–2026.1, UNESP 2018–2024 (2023 com a 2ª fase), FAMERP 2015–2026, Unifesp 2017–2020, Einstein 2021 e 2022, FAMEMA 2024–2026, UFT 2012–2024, UNICEUB 2021/1, 2022/1 e 2022/2.
 
 "UNESP 2018" no banco é a prova de meio de ano (2018.2). FAMEMA 2023 foi conferida só pela resolução do Curso Objetivo.
 
 ## Sem conferência
 
-"Einstein 2022": 44 questões que não são da prova de 21/12/2021, a única de 2022 encontrada. A origem é desconhecida.
+Nenhuma prova conhecida.
+
+"Einstein 2022" no banco é o vestibular de **Enfermagem** do 2º semestre de 2022 (26/06/2022), não o de Medicina.
 
 ## Fontes
 
@@ -28,6 +30,7 @@ ENEM 2009–2023, ENEM PPL 2009–2025, UERJ 2014–2024, Exato 2024–2026.1, U
 | Exato e UFT | uft.edu.br e docs.uft.edu.br; gabaritos antigos da COPESE no web.archive.org |
 | UNESP, FAMERP, FAMEMA, Unifesp, Einstein | curso-objetivo.br/vestibular/resolucao-comentada (arquivos `_prova.pdf` e `_gabarito.pdf`); vestibulares.estrategia.com |
 | UNICEUB | vestibular.brasilescola.uol.com.br/baixar/47320 (2021/1), 47464 (2022/1) e 47534 (2022/2) |
+| Einstein Enfermagem 2022/2 | vestibular.brasilescola.uol.com.br/baixar/47524 |
 | ENEM PPL 2009 (caderno) | ramonlamar.blogspot.com, "PROVA 2009 TERCEIRA APLICAÇÃO" |
 | ENEM PPL 2009 e 2011 (gabarito) | página de provas da Geekie no web.archive.org, captura 20210126220030 |
 | Etapa | etaparesolve.etapa.com.br, com PDFs de prova e gabarito |
