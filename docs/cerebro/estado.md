@@ -5,10 +5,8 @@ Lançamento previsto para janeiro de 2027.
 ## Falta
 
 - 17 questões sem gabarito, todas anuladas oficialmente. Ficam ocultas de propósito.
-- O simulado "UNESP 2023" tem 149 questões porque junta a 1ª fase (90) e a 2ª fase (59 das 60). Separar em dois depende do ok do PO: já existe 1 tentativa de aluno.
 - UERJ 2024 q4 está duplicada no banco e no simulado.
 - 1.943 questões sem tópico.
-- Respostas de alunos com `isCorrect` diferente do gabarito atual (22 antes das últimas correções): só recalcular com o ok do PO.
 - Conferir se o Upstash está configurado na Vercel; monitoramento de erros (Sentry).
 - Medir o desempenho na Vercel. O teste de carga local não representa a produção.
 - Atualizar as dependências sem quebra. Deixar Prisma 8 e TypeScript 7 para depois do lançamento.
@@ -27,3 +25,6 @@ Lançamento previsto para janeiro de 2027.
 - Achados os cadernos do UNICEUB, do ENEM PPL 2009 e da UNESP 2023 2ª fase. Banco e Cloudinary: mais 394 questões com imagem.
 - Banco: UNICEUB 2021 com 9 gabaritos preenchidos e 3 corrigidos. ENEM PPL 2009 (179) e 2011 (173) conferidos com a folha oficial, sem erro.
 - "Einstein 2022" identificado: Enfermagem, 2º semestre de 2022. As 44 questões ganharam imagem e o gabarito bate com o oficial.
+- Banco: "UNESP 2023" separado em "UNESP 2023 · 1ª fase" (90) e "UNESP 2023 · 2ª fase" (59), no título do simulado e no `source` das questões. A tentativa que existia não tinha respostas e ficou na 1ª fase.
+- Banco: 23 respostas de treino recalculadas com o gabarito atual (21 viraram certas, 2 viraram erradas). Nenhuma resposta de simulado divergia. XP não foi alterado.
+- PR da branch `feat/simulados-enem-e-vestibulares`: abas "ENEM" e "Outros vestibulares" na lista de simulados. O grupo vem do título, no formato "Prova ANO".
