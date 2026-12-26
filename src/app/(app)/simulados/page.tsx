@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Clock, FileText, Trophy, ArrowRight, ChevronRight, BookOpen } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { agruparSimulados, type AbaSimulados } from "@/lib/simulados-grupos"
 
 export const metadata = { title: "Simulados" }
 
@@ -24,7 +25,16 @@ const TYPE_STYLE: Record<string, string> = {
   CUSTOM: "bg-foreground/[0.06] text-foreground",
 }
 
-export default async function SimuladosPage() {
+const ABAS: { aba: AbaSimulados; label: string; href: string }[] = [
+  { aba: "enem", label: "ENEM", href: "/simulados" },
+  { aba: "vestibulares", label: "Outros vestibulares", href: "/simulados?prova=vestibulares" },
+]
+
+export default async function SimuladosPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ prova?: string | string[] }>
+}) {
   const session = await auth()
   if (!session?.user?.id) redirect("/login")
   const userId = session.user.id
@@ -42,28 +52,37 @@ export default async function SimuladosPage() {
     orderBy: { createdAt: "asc" },
   })
 
-  // Agrupa por ano (extraído do título, ex "ENEM 2020" → 2020).
-  type Sim = (typeof simulados)[number]
-  const byYear = new Map<string, Sim[]>()
-  for (const s of simulados) {
-    const year = s.title.match(/(19|20)\d{2}/)?.[0] ?? "Outros"
-    if (!byYear.has(year)) byYear.set(year, [])
-    byYear.get(year)!.push(s)
-  }
-  const years = [...byYear.keys()].sort((a, b) =>
-    a === "Outros" ? 1 : b === "Outros" ? -1 : b.localeCompare(a)
-  )
+  const aba: AbaSimulados = (await searchParams).prova === "vestibulares" ? "vestibulares" : "enem"
+  const grupos = agruparSimulados(simulados, aba)
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-6 space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Simulados</h1>
         <p className="text-sm text-muted-foreground">
-          Provas reais separadas por ano. Cronômetro e gabarito no estilo ENEM.
+          Provas reais, com cronômetro e gabarito.
         </p>
       </div>
 
-      {simulados.length === 0 && (
+      <nav aria-label="Tipo de prova" className="flex gap-1 rounded-lg bg-muted p-1">
+        {ABAS.map((a) => (
+          <Link
+            key={a.aba}
+            href={a.href}
+            aria-current={a.aba === aba ? "page" : undefined}
+            className={cn(
+              "flex-1 rounded-md px-3 py-2 text-center text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              a.aba === aba
+                ? "bg-background text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            {a.label}
+          </Link>
+        ))}
+      </nav>
+
+      {grupos.length === 0 && (
         <div className="flex flex-col items-center gap-4 rounded-2xl border bg-muted/30 py-16 text-center">
           <BookOpen className="h-12 w-12 text-muted-foreground/40" />
           <div className="space-y-1">
@@ -82,17 +101,17 @@ export default async function SimuladosPage() {
       )}
 
       <div className="space-y-4">
-        {years.map((year) => (
-          <details key={year} open className="group">
+        {grupos.map(({ prova, itens }) => (
+          <details key={prova} open className="group">
             <summary className="flex cursor-pointer list-none items-center gap-2 py-1">
               <ChevronRight className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-90" />
-              <span className="text-sm font-semibold uppercase tracking-wide">{year}</span>
+              <span className="text-sm font-semibold uppercase tracking-wide">{prova}</span>
               <Badge variant="secondary" className="text-xs">
-                {byYear.get(year)!.length} prova{byYear.get(year)!.length !== 1 ? "s" : ""}
+                {itens.length} simulado{itens.length !== 1 ? "s" : ""}
               </Badge>
             </summary>
             <div className="space-y-3 mt-3">
-        {byYear.get(year)!.map((s) => {
+        {itens.map((s) => {
           const completed = s.userAttempts.filter((a) => a.status === "COMPLETED")
           const inProgress = s.userAttempts.find((a) => a.status === "IN_PROGRESS")
           const bestScore = completed.length > 0
