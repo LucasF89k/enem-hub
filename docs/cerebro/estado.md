@@ -9,7 +9,8 @@ Lançamento previsto para janeiro de 2027.
 - 1.943 questões sem tópico.
 - Conferir se o Upstash está configurado na Vercel; monitoramento de erros (Sentry).
 - Medir o desempenho na Vercel. O teste de carga local não representa a produção.
-- Atualizar as dependências sem quebra. Deixar Prisma 8 e TypeScript 7 para depois do lançamento.
+- Versões maiores, para depois do lançamento: Prisma, TypeScript 7, ESLint 10, framer-motion, openai, `@hookform/resolvers`, `@abacatepay/sdk`.
+- `/analytics` dá erro de hidratação (React #418) em todo carregamento. Já existia antes da atualização das dependências; a tela aparece normal.
 
 ## Diário
 
@@ -28,3 +29,8 @@ Lançamento previsto para janeiro de 2027.
 - Banco: "UNESP 2023" separado em "UNESP 2023 · 1ª fase" (90) e "UNESP 2023 · 2ª fase" (59), no título do simulado e no `source` das questões. A tentativa que existia não tinha respostas e ficou na 1ª fase.
 - Banco: 23 respostas de treino recalculadas com o gabarito atual (21 viraram certas, 2 viraram erradas). Nenhuma resposta de simulado divergia. XP não foi alterado.
 - PR da branch `feat/simulados-enem-e-vestibulares`: abas "ENEM" e "Outros vestibulares" na lista de simulados. O grupo vem do título, no formato "Prova ANO".
+
+**2026-12-26**
+- PRs #61 e #62 na `main` e em produção.
+- PR da branch `chore/atualiza-dependencias`: Next 16.5.3, React 19.3.1 e demais pacotes na versão mais nova sem quebra. `npm audit` de 5 avisos para 0, com `overrides` de `effect` e `postcss-selector-parser`; remover os dois quando o Prisma e o `@tailwindcss/typography` atualizarem por conta própria.
+- Para rodar `next start` no computador com login, defina `AUTH_TRUST_HOST=true`; sem isso o Auth.js recusa a sessão.
