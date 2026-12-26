@@ -2,6 +2,8 @@
 
 > Para quem usa assistente de IA no projeto: copie este arquivo como `CLAUDE.md` na raiz do seu clone (o `CLAUDE.md` está no `.gitignore` porque o `next dev` regenera o `AGENTS.md`) ou cole no início da conversa. Ele explica o projeto, o estado atual e as regras do time.
 
+> Memória entre sessões (estado atual, banco, questões, armadilhas): [cerebro/](cerebro/README.md).
+
 ## O que é o projeto
 
 - **Vion** é uma plataforma web de preparação para o ENEM, focada em quem quer Medicina. Reúne teoria por área, questões, flashcards com repetição espaçada (SM-2), simulados, redação corrigida por IA, Mentor IA, planejador que se recalibra, ranking/ligas e conquistas.
