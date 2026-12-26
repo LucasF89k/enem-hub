@@ -4,9 +4,9 @@ Lançamento previsto para janeiro de 2027.
 
 ## Falta
 
-- 26 questões sem gabarito: 9 do UNICEUB 2021 sem fonte e 17 anuladas oficialmente, que ficam ocultas de propósito.
-- Cerca de 100 questões que dependem de figura sem fonte aberta: UNICEUB 2021 e 2022, ENEM PPL 2009, Einstein 2022 e parte da UNESP 2023. O PO decide se ficam ocultas até aparecer o caderno.
-- "UNESP 2023" tem 59 questões de outra prova da Vunesp ainda não identificada; o simulado está com 149.
+- 17 questões sem gabarito, todas anuladas oficialmente. Ficam ocultas de propósito.
+- "Einstein 2022": 44 questões de origem desconhecida, sem conferência; 12 dependem de figura. O PO decide se ficam ocultas.
+- O simulado "UNESP 2023" tem 149 questões porque junta a 1ª fase (90) e a 2ª fase (59 das 60). Separar em dois depende do ok do PO: já existe 1 tentativa de aluno.
 - UERJ 2024 q4 está duplicada no banco e no simulado.
 - 1.943 questões sem tópico.
 - Respostas de alunos com `isCorrect` diferente do gabarito atual (22 antes das últimas correções): só recalcular com o ok do PO.
@@ -25,3 +25,5 @@ Lançamento previsto para janeiro de 2027.
 - Banco: 43 questões que não tinham imagem ganharam recorte; a maioria era do ENEM e só mostrava "A, B, C, D, E" nas alternativas.
 - Banco: 37 questões da UNESP inseridas; simulados de 2018 a 2022 e 2024 com 90 questões (o de 2022 é novo).
 - Banco: 327 enunciados com aviso de "figura ausente" passaram a dizer "ver imagem".
+- Achados os cadernos do UNICEUB, do ENEM PPL 2009 e da UNESP 2023 2ª fase. Banco e Cloudinary: mais 394 questões com imagem.
+- Banco: UNICEUB 2021 com 9 gabaritos preenchidos e 3 corrigidos. ENEM PPL 2009 (179) e 2011 (173) conferidos com a folha oficial, sem erro.
