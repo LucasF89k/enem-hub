@@ -401,6 +401,11 @@ model Flashcard {
   type       FlashcardType @default(BASIC)
   tags       String[]
 
+  image        String?                 // figura exibida no verso (Cloudinary)
+  imageCredit  String?                 // autor, licença e origem da figura
+  aiGenerated  Boolean @default(false) // texto escrito ou reescrito por IA
+  hiddenReason String?                 // preenchido = oculto dos alunos; o card e o histórico ficam no banco
+
   createdAt  DateTime      @default(now())
   updatedAt  DateTime      @updatedAt
 

@@ -11,6 +11,8 @@ Lançamento previsto para janeiro de 2027.
 - Medir o desempenho na Vercel. O teste de carga local não representa a produção.
 - Versões maiores, para depois do lançamento: Prisma, TypeScript 7, ESLint 10, framer-motion, openai, `@hookform/resolvers`, `@abacatepay/sdk`.
 - `/analytics` dá erro de hidratação (React #418) em todo carregamento. Já existia antes da atualização das dependências; a tela aparece normal.
+- Revisar por amostragem os 504 flashcards escritos por IA (`aiGenerated = true`).
+- Confirmar se o baralho de @wagnernamed pode ser usado no Vion: 15.919 cards vieram dele.
 
 ## Diário
 
@@ -34,3 +36,14 @@ Lançamento previsto para janeiro de 2027.
 - PRs #61 e #62 na `main` e em produção.
 - PR da branch `chore/atualiza-dependencias`: Next 16.5.3, React 19.3.1 e demais pacotes na versão mais nova sem quebra. `npm audit` de 5 avisos para 0, com `overrides` de `effect` e `postcss-selector-parser`; remover os dois quando o Prisma e o `@tailwindcss/typography` atualizarem por conta própria.
 - Para rodar `next start` no computador com login, defina `AUTH_TRUST_HOST=true`; sem isso o Auth.js recusa a sessão.
+
+**2027-01-01**
+- PR #63 na `main` e em produção.
+- Flashcards: a importação do Anki trocou cada `<img>` pelo texto `[imagem]` em 4.082 cards. O `.apkg` original não foi encontrado e os três links do Drive publicados pelo autor dão 404.
+- Banco: migration `20270102120000_flashcard_imagem_oculto` aplicada (`image`, `imageCredit`, `aiGenerated` e `hiddenReason` em `Flashcard`).
+- Banco: nenhum card visível tem mais `[imagem]`. 504 cards com texto escrito por IA (`aiGenerated`), ainda sem revisão de professor.
+- Banco: 1.933 cards ocultos por `hiddenReason`: 1.874 cópias no mesmo tópico, 34 com código interno do Anki e 25 que não fazem sentido sem a figura. Nada foi apagado e as revisões dos alunos não mudaram. Cópias em tópicos diferentes ou já revisadas continuam visíveis.
+- Banco e Cloudinary: 318 cards com figura do Wikimedia Commons (91 arquivos em `flashcards/commons/`), com autor, licença e link em `imageCredit`. Mais de 3.000 cards perderam a imagem e ficaram só com texto.
+- Banco: 147 legendas de fotos perdidas removidas e 3 lacunas com chaves quebradas corrigidas.
+- Cópia anterior dos cards públicos: `enem-hub-backups/flashcards-publicos-antes.json`, fora do git.
+- PR da branch `feat/flashcards-figuras`: tela de revisão com figura, zoom, crédito, quebra de linha e aviso de IA; cards ocultos saem de todas as listas.
