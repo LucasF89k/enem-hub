@@ -16,6 +16,28 @@ Lançamento previsto para janeiro de 2027.
 
 ## Diário
 
+### 02/01/2027: auditoria de questões e flashcards
+
+Arquivos em `enem-hub-backups/` (fora do git): `aud-*.json`, `inep-gab/`, cópias de antes em `antes-auditoria-0201.json` e `antes-alt-figuras.json`.
+
+Feito no banco e no Cloudinary:
+
+- ENEM regular 2009 a 2023 conferido com as folhas e os cadernos do Inep. 14 gabaritos trocados e 5 questões anuladas ocultas (`correctId` nulo). Os de 2013 q52 e 2016 q47 tinham sido estragados pela correção de 25/12.
+- Enunciado e alternativas da 2011 q151 e alternativa C da 2020 q140 corrigidos.
+- Área corrigida em 808 questões do ENEM, pela ordem dos blocos da prova. Isso muda a divisão por dia do simulado e o desempenho por área.
+- 54 questões repetidas retiradas dos simulados (só o vínculo; a questão continua no banco). Os simulados do ENEM ficaram com 170 a 180 questões.
+- 51 questões ganharam a figura das alternativas, no fim de `images` (Cloudinary, `enem/alternativas/`). `QuestionOption.image` não aparece na tela.
+- Alternativas completadas pelo caderno oficial: 2011 q180 (certa: 4) e 2022 q166 (certa: 0), que mostravam resposta errada porque a "0" tinha sumido, e 2021 q175 (D e E).
+- 2021 q152: símbolo Δ de volta ao enunciado, e as 4 figuras que só traziam o símbolo saíram de `images`. 2011 q149: alternativas A e E na ordem da imagem. Cópia de antes em `antes-fix-5.json`.
+
+Falta:
+
+- 2022 q144 (agência bancária) não está no banco.
+- Cerca de 12 questões estão sem a figura ou os dados. Até 150, a maioria de vestibulares e PPL, podem depender de um texto não cadastrado; é uma lista de suspeitas, falta ler uma a uma.
+- Flashcards: só checagens automáticas. O conteúdo dos 16.078 visíveis não foi lido inteiro.
+
+A enem.dev não serve como prova: tem gabaritos errados e perde a alternativa "0", o que desloca as letras.
+
 **2026-12-25**
 - Banco: gabaritos corrigidos; 325 questões do ENEM PPL inseridas e 922 com imagem.
 - Banco: tabela `WebhookEvento` criada por outra sessão de IA; histórico de migrations criado (7 marcadas como aplicadas).
