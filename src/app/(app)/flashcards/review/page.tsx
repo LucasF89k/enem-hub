@@ -64,7 +64,10 @@ export default async function ReviewPage({
   // Todos os cards do escopo + última avaliação de cada um
   const cards = await db.flashcard.findMany({
     where: flashcardWhere,
-    select: { id: true, front: true, back: true, type: true },
+    select: {
+      id: true, front: true, back: true, type: true,
+      image: true, imageCredit: true, aiGenerated: true,
+    },
     orderBy: { createdAt: "asc" },
     take: 1000,
   })
@@ -131,7 +134,7 @@ export default async function ReviewPage({
 
   const reviewCards: ReviewCard[] = pool
     .slice(0, SESSION_CAP)
-    .map((c) => ({ id: c.id, front: c.front, back: c.back, type: c.type as string }))
+    .map((c) => ({ ...c, type: c.type as string }))
 
   // Filtro vazio → volta pra tela de filtro com aviso
   if (reviewCards.length === 0) {

@@ -59,7 +59,7 @@ export async function listarCardsPendentes(
   agora: Date = new Date(),
 ): Promise<string[]> {
   const reviews = await db.flashcardReview.findMany({
-    where: { userId, flashcard: { AND: [escopoDoProduto(userId), escopo ?? {}] } },
+    where: { userId, flashcard: { AND: [{ hiddenReason: null }, escopoDoProduto(userId), escopo ?? {}] } },
     select: { flashcardId: true, reviewedAt: true, nextReview: true },
     orderBy: { id: "asc" },
   })

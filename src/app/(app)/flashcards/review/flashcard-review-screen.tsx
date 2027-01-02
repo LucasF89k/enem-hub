@@ -13,8 +13,9 @@ import { submitFlashcardReview, recordFlashcardSessionTime } from "@/app/actions
 import { Progress } from "@/components/ui/progress"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Check, X, Star, Zap, RotateCcw, Home, Info, Filter } from "lucide-react"
+import { Check, X, Star, Zap, RotateCcw, Home, Info, Filter, ZoomIn } from "lucide-react"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
 import Link from "next/link"
 import confetti from "canvas-confetti"
@@ -50,6 +51,35 @@ export interface ReviewCard {
   front: string
   back: string
   type: string
+  image: string | null
+  imageCredit: string | null
+  aiGenerated: boolean
+}
+
+/** Abre a figura do verso em tamanho grande, com o crédito exigido pela licença. */
+function FigureDialog({ src, credit }: { src: string; credit: string | null }) {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <button
+          type="button"
+          className="flex items-center gap-1 text-xs text-primary hover:underline"
+        >
+          <ZoomIn className="h-3.5 w-3.5" />
+          Ampliar figura
+        </button>
+      </DialogTrigger>
+      <DialogContent
+        aria-describedby={undefined}
+        className="max-h-[95dvh] max-w-[min(96vw,900px)] grid-cols-[minmax(0,1fr)] overflow-auto bg-white p-2 pt-12 text-black"
+      >
+        <DialogTitle className="sr-only">Figura do flashcard</DialogTitle>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt="Figura do flashcard" className="mx-auto h-auto max-w-full" />
+        {credit && <p className="p-2 text-xs break-words text-neutral-600">{credit}</p>}
+      </DialogContent>
+    </Dialog>
+  )
 }
 
 interface Stats {
@@ -297,7 +327,7 @@ export function FlashcardReviewScreen({
                       </Badge>
                       <p
                         className={cn(
-                          "text-center text-base leading-relaxed",
+                          "max-h-full overflow-y-auto text-center text-base leading-relaxed whitespace-pre-line",
                           currentCard.type === "FORMULA" && "font-mono text-lg"
                         )}
                       >
@@ -318,14 +348,26 @@ export function FlashcardReviewScreen({
                       }}
                       className="absolute inset-0 flex flex-col items-center justify-center rounded-2xl border border-primary/30 bg-primary/5 p-6 shadow-md"
                     >
-                      <p
-                        className={cn(
-                          "text-center text-base leading-relaxed",
-                          currentCard.type === "FORMULA" && "font-mono text-lg"
+                      <div className="max-h-full w-full space-y-3 overflow-y-auto text-center">
+                        <p
+                          className={cn(
+                            "text-base leading-relaxed break-words whitespace-pre-line",
+                            currentCard.type === "FORMULA" && "font-mono text-lg"
+                          )}
+                        >
+                          {currentCard.back}
+                        </p>
+                        {currentCard.image && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={currentCard.image}
+                            alt="Figura de apoio da resposta"
+                            loading="lazy"
+                            draggable={false}
+                            className="mx-auto max-h-36 max-w-full rounded-lg bg-white object-contain p-1"
+                          />
                         )}
-                      >
-                        {currentCard.back}
-                      </p>
+                      </div>
                     </div>
                   </motion.div>
                 </div>
@@ -339,6 +381,14 @@ export function FlashcardReviewScreen({
           <p className="text-xs text-muted-foreground shrink-0">
             ← Errei &nbsp;·&nbsp; Deslize para avaliar &nbsp;·&nbsp; Fácil →
           </p>
+        )}
+        {isFlipped && (currentCard.image || currentCard.aiGenerated) && (
+          <div className="flex shrink-0 items-center gap-3 text-xs text-muted-foreground">
+            {currentCard.image && (
+              <FigureDialog src={currentCard.image} credit={currentCard.imageCredit} />
+            )}
+            {currentCard.aiGenerated && <span>Texto escrito por IA</span>}
+          </div>
         )}
       </div>
 
